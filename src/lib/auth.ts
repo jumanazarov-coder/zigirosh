@@ -81,20 +81,26 @@ export async function authenticateAdmin(email: string, password: string): Promis
   const normalizedEmail = email.trim().toLowerCase();
 
   if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    const { data, error } = await sb.auth.signInWithPassword({
-      email: normalizedEmail,
-      password,
-    });
-    if (error || !data.user) return null;
-    const profile = await getAdminProfileByEmail(normalizedEmail);
-    if (!profile || !profile.is_active) return null;
-    return {
-      email: profile.email,
-      fullName: profile.full_name,
-      roleId: profile.role_id,
-      exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
-    };
+    try {
+      const sb = getSupabaseAdminClient();
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+      if (!error && data.user) {
+        const profile = await getAdminProfileByEmail(normalizedEmail);
+        if (profile && profile.is_active) {
+          return {
+            email: profile.email,
+            fullName: profile.full_name,
+            roleId: profile.role_id,
+            exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+          };
+        }
+      }
+    } catch {
+      // Fall through to ADMIN_BOOTSTRAP_* env verification below if Supabase Auth is unavailable
+    }
   }
 
   const profile = await getAdminProfileByEmail(normalizedEmail);
