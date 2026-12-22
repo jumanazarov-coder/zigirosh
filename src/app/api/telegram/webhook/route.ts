@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
 }
 
 async function answerCallback(callbackQueryId: string, text: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   if (!token) return;
   await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
     method: 'POST',

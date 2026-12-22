@@ -16,7 +16,7 @@ const fallbackSecret = crypto
   .digest('hex');
 
 function getSessionSecret(): string {
-  return process.env.ADMIN_SESSION_SECRET || fallbackSecret;
+  return (process.env.ADMIN_SESSION_SECRET || '').trim() || fallbackSecret;
 }
 
 export function hashPassword(password: string): string {
@@ -64,21 +64,43 @@ function verifySessionToken(token: string): AdminSession | null {
 }
 
 export async function ensureBootstrapAdminIfConfigured() {
-  const email = process.env.ADMIN_BOOTSTRAP_EMAIL;
-  const password = process.env.ADMIN_BOOTSTRAP_PASSWORD;
-  const fullName = process.env.ADMIN_BOOTSTRAP_NAME || 'Mansurbek Yusupov';
+  const email = (process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim();
+  const password = (process.env.ADMIN_BOOTSTRAP_PASSWORD || '').trim();
+  const fullName = (process.env.ADMIN_BOOTSTRAP_NAME || 'Mansurbek Yusupov').trim();
   if (!email || !password || isSupabaseConfigured()) return;
 
-  const existing = await getAdminProfileByEmail(email);
-  if (!existing) {
-    await upsertAdminProfileLocal(email, fullName, 'owner', hashPassword(password));
+  try {
+    const existing = await getAdminProfileByEmail(email);
+    if (!existing) {
+      await upsertAdminProfileLocal(email, fullName, 'owner', hashPassword(password));
+    }
+  } catch {
+    // Non-fatal in serverless/read-only environments
   }
 }
 
 export async function authenticateAdmin(email: string, password: string): Promise<AdminSession | null> {
-  await ensureBootstrapAdminIfConfigured();
-
   const normalizedEmail = email.trim().toLowerCase();
+  const bootstrapEmail = (process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
+  const bootstrapPass = (process.env.ADMIN_BOOTSTRAP_PASSWORD || '').trim();
+  const bootstrapName = (process.env.ADMIN_BOOTSTRAP_NAME || 'Mansurbek Yusupov').trim();
+
+  // 1. Always support configured ADMIN_BOOTSTRAP_EMAIL + ADMIN_BOOTSTRAP_PASSWORD
+  //    (works regardless of whether admin_profiles table is empty or Supabase Auth is used)
+  if (bootstrapEmail && bootstrapPass && normalizedEmail === bootstrapEmail) {
+    const a = Buffer.from(password);
+    const b = Buffer.from(bootstrapPass);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return {
+        email: bootstrapEmail,
+        fullName: bootstrapName,
+        roleId: 'owner',
+        exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+      };
+    }
+  }
+
+  await ensureBootstrapAdminIfConfigured();
 
   if (isSupabaseConfigured()) {
     try {
@@ -99,8 +121,9 @@ export async function authenticateAdmin(email: string, password: string): Promis
         }
       }
     } catch {
-      // Fall through to ADMIN_BOOTSTRAP_* env verification below if Supabase Auth is unavailable
+      // Fall through cleanly
     }
+    return null;
   }
 
   const profile = await getAdminProfileByEmail(normalizedEmail);
@@ -112,23 +135,6 @@ export async function authenticateAdmin(email: string, password: string): Promis
       roleId: profile.role_id,
       exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
     };
-  }
-
-  // Fallback for serverless environments where SQLite is unavailable:
-  // compare trimmed lowercase input directly against ADMIN_BOOTSTRAP_EMAIL & ADMIN_BOOTSTRAP_PASSWORD
-  const bootstrapEmail = (process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
-  const bootstrapPass = process.env.ADMIN_BOOTSTRAP_PASSWORD || '';
-  if (bootstrapEmail && bootstrapPass && normalizedEmail === bootstrapEmail) {
-    const a = Buffer.from(password);
-    const b = Buffer.from(bootstrapPass);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-      return {
-        email: bootstrapEmail,
-        fullName: process.env.ADMIN_BOOTSTRAP_NAME || 'Mansurbek Yusupov',
-        roleId: 'owner',
-        exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
-      };
-    }
   }
 
   return null;

@@ -23,11 +23,13 @@ export async function POST(req: NextRequest) {
 
     const session = await authenticateAdmin(email, password);
     if (!session) {
-      return NextResponse.json({ error: 'Email yoki parol notöğri.' }, { status: 401 });
+      return NextResponse.json({ error: 'Login yoki parol notöğri.' }, { status: 401 });
     }
 
     await setAdminSessionCookie(session, req);
-    await writeAuditLog(session.email, 'admin_login', 'auth', session.email);
+    await writeAuditLog(session.email, 'admin_login', 'auth', session.email).catch((err) => {
+      console.error('[admin/login] audit log warning:', err);
+    });
 
     return NextResponse.json({
       ok: true,

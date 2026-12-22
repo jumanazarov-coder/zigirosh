@@ -2,8 +2,15 @@ import type { Order } from '@/types/database';
 import { formatUzs, ORDER_STATUS_LABELS } from '@/lib/format';
 import { updateNotificationJobStatus } from '@/lib/db/repository';
 
+function getTelegramCredentials(): { token: string; chatId: string } {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
+  return { token, chatId };
+}
+
 export function isTelegramConfigured(): boolean {
-  return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_ADMIN_CHAT_ID);
+  const { token, chatId } = getTelegramCredentials();
+  return Boolean(token && chatId);
 }
 
 export function formatTelegramOrderMessage(order: Order): string {
@@ -47,11 +54,13 @@ function escapeHtml(str: string): string {
 }
 
 export async function dispatchTelegramOrderNotification(order: Order): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  const { token, chatId } = getTelegramCredentials();
 
   if (!token || !chatId) {
-    await updateNotificationJobStatus(order.id, 'skipped', 'Telegram credentials not configured');
+    console.warn(
+      '[Telegram] Notification skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured.'
+    );
+    await updateNotificationJobStatus(order.id, 'skipped', 'Telegram credentials not configured').catch(() => {});
     return;
   }
 
@@ -83,19 +92,37 @@ export async function dispatchTelegramOrderNotification(order: Order): Promise<v
           reply_markup: replyMarkup,
         }),
       });
-      const json = (await res.json()) as { ok?: boolean; result?: { message_id?: number }; description?: string };
+      const json = (await res.json()) as {
+        ok?: boolean;
+        error_code?: number;
+        result?: { message_id?: number };
+        description?: string;
+      };
       if (res.ok && json.ok) {
-        await updateNotificationJobStatus(order.id, 'sent', undefined, String(json.result?.message_id || ''));
+        await updateNotificationJobStatus(
+          order.id,
+          'sent',
+          undefined,
+          String(json.result?.message_id || '')
+        ).catch((err) => {
+          console.error('[Telegram] Failed to mark notification job sent:', err);
+        });
         return;
       }
-      lastError = json.description || `HTTP ${res.status}`;
+      lastError = `HTTP ${res.status}${json.error_code ? ` (${json.error_code})` : ''}: ${
+        json.description || JSON.stringify(json)
+      }`;
+      console.error(
+        `[Telegram] sendMessage failed (attempt ${attempt}/2, chat_id=${chatId}): ${lastError}`
+      );
     } catch (err) {
       lastError = err instanceof Error ? err.message : 'Network error';
+      console.error(`[Telegram] sendMessage network error (attempt ${attempt}/2):`, err);
     }
     if (attempt < 2) {
       await new Promise((r) => setTimeout(r, 400));
     }
   }
 
-  await updateNotificationJobStatus(order.id, 'failed', lastError);
+  await updateNotificationJobStatus(order.id, 'failed', lastError).catch(() => {});
 }

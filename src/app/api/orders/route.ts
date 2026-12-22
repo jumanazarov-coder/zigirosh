@@ -64,8 +64,10 @@ export async function POST(req: NextRequest) {
     });
 
     if (!isDuplicate) {
-      // Non-blocking Telegram notification — order creation never fails if Telegram is down
-      await dispatchTelegramOrderNotification(order).catch(() => {});
+      // Must be awaited BEFORE returning NextResponse.json() on Vercel serverless
+      await dispatchTelegramOrderNotification(order).catch((err) => {
+        console.error('[POST /api/orders] Telegram dispatch error:', err);
+      });
     }
 
     return NextResponse.json(
