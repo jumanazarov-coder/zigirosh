@@ -41,6 +41,18 @@
     outline: 2px solid #F4C76B;
     outline-offset: 2px;
   }
+
+  /* Prevent browser autofill from turning dark inputs white */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #0B0A09 inset !important;
+    -webkit-text-fill-color: #FAF6F0 !important;
+    caret-color: #FAF6F0 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
 
 .font-editorial {

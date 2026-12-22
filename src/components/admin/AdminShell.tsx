@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  ArrowLeft,
   ClipboardList,
   Eye,
   EyeOff,
@@ -55,15 +56,34 @@ export function AdminShell({
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('zigir_admin_login');
+      if (saved) setLoginEmail(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
     setLoginLoading(true);
     try {
+      try {
+        if (rememberMe) {
+          localStorage.setItem('zigir_admin_login', loginEmail.trim());
+        } else {
+          localStorage.removeItem('zigir_admin_login');
+        }
+      } catch {
+        // ignore
+      }
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -135,6 +155,7 @@ export function AdminShell({
                 />
                 <input
                   id="adm-email"
+                  name="username"
                   type="text"
                   required
                   autoComplete="username"
@@ -157,6 +178,7 @@ export function AdminShell({
                 />
                 <input
                   id="adm-pass"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete="current-password"
@@ -176,6 +198,22 @@ export function AdminShell({
               </div>
             </div>
 
+            <div className="flex items-center justify-between pt-0.5">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D5C6B1]">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 rounded border-[#D4A017]/40 bg-[#0B0A09] accent-[#D4A017]"
+                />
+                <span>Loginni eslab qolish</span>
+              </label>
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#D5C6B1]/70">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#D4A017]/80" aria-hidden="true" />
+                <span>Himoyalangan</span>
+              </span>
+            </div>
+
             <button
               type="submit"
               disabled={loginLoading}
@@ -190,17 +228,15 @@ export function AdminShell({
                 <span>Kirish</span>
               )}
             </button>
-          </form>
-        </div>
 
-        <div className="relative z-10 mt-6 flex w-full max-w-md items-center justify-between px-2 text-xs text-[#D5C6B1]/70">
-          <Link href="/" className="transition-colors hover:text-[#F5C144]">
-            ← Asosiy saytga qaytish
-          </Link>
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#D4A017]/80" aria-hidden="true" />
-            <span>Himoyalangan ulanish</span>
-          </span>
+            <Link
+              href="/"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#D4A017]/30 bg-[#0B0A09]/70 px-5 py-2.5 text-sm font-semibold text-[#D5C6B1] transition-colors hover:border-[#D4A017] hover:text-[#F5C144]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Asosiy saytga qaytish</span>
+            </Link>
+          </form>
         </div>
       </div>
     );
