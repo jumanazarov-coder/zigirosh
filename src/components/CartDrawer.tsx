@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Minus,
   Phone,
@@ -401,9 +402,10 @@ export function CartDrawer({ settings }: CartDrawerProps) {
               <button
                 type="button"
                 onClick={() => setStep('cart')}
-                className="min-h-[44px] text-xs font-semibold text-[#D4A017] underline"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#D4A017]/30 bg-[#0B0A09]/70 px-5 py-2.5 text-sm font-semibold text-[#D5C6B1] transition-colors hover:border-[#D4A017] hover:text-[#F5C144]"
               >
-                ← Savatga qaytish
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Savatga qaytish</span>
               </button>
             </form>
           )}
