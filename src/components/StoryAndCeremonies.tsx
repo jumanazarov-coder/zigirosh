@@ -223,7 +223,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                 src="/images/chef-mansurbek.jpg"
                 alt="Mansurbek Yusupov — Bosh Oshpaz"
                 fill
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 className="object-cover"

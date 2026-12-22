@@ -21,6 +21,8 @@ export function BrandLogo({
         <img
           src={src}
           alt={businessName}
+          loading="eager"
+          decoding="async"
           className="h-16 w-16 shrink-0 rounded-full object-contain drop-shadow-[0_2px_12px_rgba(212,160,23,0.28)] md:h-20 md:w-20"
         />
         {!compact && (
@@ -40,6 +42,8 @@ export function BrandLogo({
         <img
           src={src}
           alt={businessName}
+          loading="eager"
+          decoding="async"
           className="h-10 w-10 shrink-0 rounded-full object-contain drop-shadow-[0_2px_8px_rgba(212,160,23,0.25)]"
         />
         {!compact && (
@@ -56,6 +60,8 @@ export function BrandLogo({
       <img
         src={src}
         alt={businessName}
+        loading="eager"
+        decoding="async"
         className="h-10 w-10 shrink-0 rounded-full object-contain drop-shadow-[0_2px_10px_rgba(212,160,23,0.28)] sm:h-11 sm:w-11 md:h-12 md:w-12"
       />
       {!compact && (
