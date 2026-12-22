@@ -1,0 +1,85 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createOrderAtomic } from '@/lib/db/repository';
+import { formatUzbekPhoneDisplay, normalizeUzbekPhone } from '@/lib/format';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { dispatchTelegramOrderNotification } from '@/lib/telegram';
+
+export async function POST(req: NextRequest) {
+  try {
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+    if (!checkRateLimit(`order:${ip}`, 12, 60_000)) {
+      return NextResponse.json(
+        { error: 'Juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring.' },
+        { status: 429 }
+      );
+    }
+
+    const body = (await req.json()) as {
+      idempotencyKey?: string;
+      customerName?: string;
+      customerPhone?: string;
+      deliveryMethod?: 'pickup' | 'delivery';
+      deliveryAddress?: string;
+      landmark?: string;
+      requestedTimeType?: 'asap' | 'scheduled';
+      requestedTimeValue?: string;
+      customerNote?: string;
+      items?: Array<{ productId: string; variantId?: string | null; quantity: number }>;
+    };
+
+    const customerName = (body.customerName || '').trim();
+    if (customerName.length < 2 || customerName.length > 100) {
+      return NextResponse.json({ error: 'Ismingizni kiriting.' }, { status: 400 });
+    }
+
+    const normalizedPhone = normalizeUzbekPhone(body.customerPhone || '');
+    if (!normalizedPhone) {
+      return NextResponse.json({ error: 'Telefon raqamingizni to‘g‘ri kiriting.' }, { status: 400 });
+    }
+
+    const deliveryMethod = body.deliveryMethod === 'delivery' ? 'delivery' : 'pickup';
+    const deliveryAddress = (body.deliveryAddress || '').trim();
+    if (deliveryMethod === 'delivery' && deliveryAddress.length < 4) {
+      return NextResponse.json({ error: 'Yetkazib berish manzilini kiriting.' }, { status: 400 });
+    }
+    if (deliveryAddress.length > 300) {
+      return NextResponse.json({ error: 'Manzil juda uzun.' }, { status: 400 });
+    }
+
+    if (!Array.isArray(body.items) || body.items.length === 0) {
+      return NextResponse.json({ error: 'Savatingiz hozircha bo‘sh.' }, { status: 400 });
+    }
+
+    const { order, isDuplicate } = await createOrderAtomic({
+      idempotencyKey: body.idempotencyKey?.slice(0, 80),
+      customerName,
+      customerPhone: formatUzbekPhoneDisplay(normalizedPhone),
+      deliveryMethod,
+      deliveryAddress: deliveryMethod === 'delivery' ? deliveryAddress : null,
+      landmark: body.landmark?.slice(0, 150) || null,
+      requestedTimeType: body.requestedTimeType === 'scheduled' ? 'scheduled' : 'asap',
+      requestedTimeValue: body.requestedTimeValue?.slice(0, 50) || null,
+      customerNote: body.customerNote?.slice(0, 400) || null,
+      items: body.items,
+    });
+
+    if (!isDuplicate) {
+      // Non-blocking Telegram notification — order creation never fails if Telegram is down
+      await dispatchTelegramOrderNotification(order).catch(() => {});
+    }
+
+    return NextResponse.json(
+      {
+        ok: true,
+        isDuplicate,
+        orderRef: order.order_ref,
+        trackingToken: order.tracking_token,
+        subtotalUzs: order.subtotal_uzs,
+      },
+      { status: isDuplicate ? 200 : 201 }
+    );
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Buyurtmani yuborib bo‘lmadi. Qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.';
+    return NextResponse.json({ error: msg }, { status: 400 });
+  }
+}

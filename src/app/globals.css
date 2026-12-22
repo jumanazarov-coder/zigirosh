@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --bg-kazan: #0C0B09;
+  --bg-espresso: #19140F;
+  --bg-walnut: #261C14;
+  --copper: #AC4514;
+  --orange-warm: #C65A1E;
+  --gold-flax: #D9A441;
+  --gold-honey: #F4C76B;
+  --ivory: #FFF8ED;
+  --cream: #D5C6B1;
+  --bronze: #8C642F;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0C0B09;
+    color: #FFF8ED;
+    font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    background-color: #0C0B09;
+    color: #FFF8ED;
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(217, 164, 65, 0.3);
+    color: #FFF8ED;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F4C76B;
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-display-serif {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
+
+/* Subtle Khorezm geometric border accent */
+.uzbek-ornament-line {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(172, 69, 20, 0.45) 20%,
+    rgba(217, 164, 65, 0.7) 50%,
+    rgba(172, 69, 20, 0.45) 80%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
