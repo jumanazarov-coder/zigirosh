@@ -10,14 +10,26 @@ let sqliteUnavailable = false;
 function isServerlessEnv(): boolean {
   return Boolean(
     process.env.NETLIFY === 'true' ||
-      process.env.VERCEL === '1' ||
-      process.env.AWS_LAMBDA_FUNCTION_NAME
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.VERCEL === '1'
   );
+}
+
+function getTmpDataDir(): string {
+  const tmpDataDir = path.join(os.tmpdir(), 'zigir-data');
+  try {
+    if (!fs.existsSync(tmpDataDir)) {
+      fs.mkdirSync(tmpDataDir, { recursive: true });
+    }
+    return tmpDataDir;
+  } catch {
+    return os.tmpdir();
+  }
 }
 
 function getDbPath(): string {
   if (isServerlessEnv()) {
-    return path.join('/tmp', 'zigir-preview.db');
+    return path.join(getTmpDataDir(), 'zigir-preview.db');
   }
   const dir = path.join(process.cwd(), '.data');
   try {
@@ -27,8 +39,7 @@ function getDbPath(): string {
     fs.accessSync(dir, fs.constants.W_OK);
     return path.join(dir, 'zigir-preview.db');
   } catch {
-    const tmpDir = os.tmpdir() || '/tmp';
-    return path.join(tmpDir, 'zigir-preview.db');
+    return path.join(getTmpDataDir(), 'zigir-preview.db');
   }
 }
 
