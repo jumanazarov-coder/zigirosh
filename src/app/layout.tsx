@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Urganch Zig‘ir Oshi Markazi | 40 daqiqada issiq osh',
+  title: 'Urganch Zig‘ir Oshi',
   description:
     'Urganchda zig‘ir osh, Devzira, Chust, Lazer va boshqa milliy palovlar. Buyurtma asosida 40 daqiqada tayyor. Yetkazib berish mavjud. +998 97 513-01-48.',
   keywords: [
@@ -81,8 +81,9 @@ export const metadata: Metadata = {
     ],
   },
   icons: {
-    icon: '/images/logo.png',
-    apple: '/images/logo.png',
+    icon: '/images/logo.png?v=2',
+    shortcut: '/images/logo.png?v=2',
+    apple: '/images/logo.png?v=2',
   },
 };
 
