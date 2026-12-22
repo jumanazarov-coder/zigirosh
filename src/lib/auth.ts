@@ -98,15 +98,34 @@ export async function authenticateAdmin(email: string, password: string): Promis
   }
 
   const profile = await getAdminProfileByEmail(normalizedEmail);
-  if (!profile || !profile.is_active || !profile.password_hash) return null;
-  if (!verifyPassword(password, profile.password_hash)) return null;
+  if (profile && profile.is_active && profile.password_hash) {
+    if (!verifyPassword(password, profile.password_hash)) return null;
+    return {
+      email: profile.email,
+      fullName: profile.full_name,
+      roleId: profile.role_id,
+      exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+    };
+  }
 
-  return {
-    email: profile.email,
-    fullName: profile.full_name,
-    roleId: profile.role_id,
-    exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
-  };
+  // Fallback for serverless environments where SQLite is unavailable:
+  // compare trimmed lowercase input directly against ADMIN_BOOTSTRAP_EMAIL & ADMIN_BOOTSTRAP_PASSWORD
+  const bootstrapEmail = (process.env.ADMIN_BOOTSTRAP_EMAIL || '').trim().toLowerCase();
+  const bootstrapPass = process.env.ADMIN_BOOTSTRAP_PASSWORD || '';
+  if (bootstrapEmail && bootstrapPass && normalizedEmail === bootstrapEmail) {
+    const a = Buffer.from(password);
+    const b = Buffer.from(bootstrapPass);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return {
+        email: bootstrapEmail,
+        fullName: process.env.ADMIN_BOOTSTRAP_NAME || 'Mansurbek Yusupov',
+        roleId: 'owner',
+        exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+      };
+    }
+  }
+
+  return null;
 }
 
 export async function setAdminSessionCookie(session: AdminSession, req?: NextRequest) {

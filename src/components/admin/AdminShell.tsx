@@ -140,7 +140,7 @@ export function AdminShell({
                   autoComplete="username"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="Loginni kiriting"
+                  placeholder="mansurbek"
                   className="min-h-[48px] w-full rounded-xl border border-[#D4A017]/25 bg-[#0B0A09] pr-4 pl-10 text-sm text-[#FAF6F0] placeholder:text-[#D5C6B1]/45 focus:border-[#D4A017] focus:ring-2 focus:ring-[#D4A017]/20 focus:outline-none"
                 />
               </div>
