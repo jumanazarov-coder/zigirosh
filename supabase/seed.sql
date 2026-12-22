@@ -70,7 +70,8 @@ INSERT INTO categories (id, slug, name_uz, description_uz, category_note_uz, dis
   ('11111111-1111-4111-8111-111111111102', 'maxsus-taomlar', 'Maxsus taomlar', 'Dasturxoningizga o‘zgacha lazzat qo‘shadigan xo‘roz taomlari', NULL, 2, true),
   ('11111111-1111-4111-8111-111111111103', 'marosim-oshlari', 'Marosim oshlari', 'To‘y, ziyofat va katta tadbirlar uchun katta qozonlarda osh', NULL, 3, true),
   ('11111111-1111-4111-8111-111111111104', 'salatlar', 'Salatlar', 'Oshga hamroh bo‘ladigan yangi va ishtaha ochar salatlar', 'Salatlar narxi taxminan 10 000 – 15 000 so‘m. Aniq narxni buyurtma vaqtida bilib oling.', 4, true),
-  ('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qo‘shimchalar', 'Qo‘shimcha mahsulotlar', NULL, 5, true)
+  ('11111111-1111-4111-8111-111111111106', 'ichimliklar', 'Ichimliklar', 'Choylar, salqin suvlar va oshga mos tabiiy ichimliklar', NULL, 5, true),
+  ('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qo‘shimchalar', 'Qo‘shimcha mahsulotlar', NULL, 6, true)
 ON CONFLICT (slug) DO NOTHING;
 
 -- 14 Confirmed Products + 2 Unpublished Draft Candidates

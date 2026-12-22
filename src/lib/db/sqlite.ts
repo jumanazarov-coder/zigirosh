@@ -468,7 +468,8 @@ function seedSqliteData(db: DatabaseSyncType) {
   insertCat.run('11111111-1111-4111-8111-111111111102', 'maxsus-taomlar', 'Maxsus taomlar', 'Dasturxoningizga o‘zgacha lazzat qo‘shadigan xo‘roz taomlari', null, 2);
   insertCat.run('11111111-1111-4111-8111-111111111103', 'marosim-oshlari', 'Marosim oshlari', 'To‘y, ziyofat va katta tadbirlar uchun katta qozonlarda osh', null, 3);
   insertCat.run('11111111-1111-4111-8111-111111111104', 'salatlar', 'Salatlar', 'Oshga hamroh bo‘ladigan yangi va ishtaha ochar salatlar', 'Salatlar narxi taxminan 10 000 – 15 000 so‘m. Aniq narxni buyurtma vaqtida bilib oling.', 4);
-  insertCat.run('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qo‘shimchalar', 'Qo‘shimcha mahsulotlar', null, 5);
+  insertCat.run('11111111-1111-4111-8111-111111111106', 'ichimliklar', 'Ichimliklar', 'Choylar, salqin suvlar va oshga mos tabiiy ichimliklar', null, 5);
+  insertCat.run('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qo‘shimchalar', 'Qo‘shimcha mahsulotlar', null, 6);
 
   const insertProd = db.prepare(`
     INSERT OR IGNORE INTO products (
@@ -536,6 +537,43 @@ function seedSqliteData(db: DatabaseSyncType) {
       'Mavsumga qarab o‘zgarib turadigan salatlar assortimentidan o‘zingizga yoqqanini tanlang.',
       'Mavsumga qarab o‘zgarib turadigan salatlar assortimenti. Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
       '/images/mavsumiy-salatlar.jpg', 'generated_illustration', null, 'estimated_range', 'Narxini aniqlang', '1 porsiya', null, 10, 1, 0, null, 0, 1, 1, 0, 0, 14],
+    // Ichimliklar (9 drinks)
+    ['22222222-2222-4222-8222-222222222221', '11111111-1111-4111-8111-111111111106', 'kok-choy', 'Ko‘k choy (choynak)', '[]',
+      'Xushbo‘y ko‘k choy, issiq osh bilan dasturxon ko‘rki.',
+      'An’anaviy choynakda damlangan ko‘k choy.',
+      '/images/choy.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '1 choynak', null, 5, 1, 0, 'Choy', 0, 1, 1, 0, 0, 15],
+    ['22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111106', 'qora-choy', 'Qora choy (choynak)', '[]',
+      'An’anaviy qora choy, issiq choynakda tortiladi.',
+      'Xushbo‘y qora choy, issiq choynakda.',
+      '/images/choy.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '1 choynak', null, 5, 1, 0, 'Choy', 0, 1, 1, 0, 0, 16],
+    ['22222222-2222-4222-8222-222222222223', '11111111-1111-4111-8111-111111111106', 'limonli-choy', 'Limonli choy', '[]',
+      'Yangi limon bo‘laklari bilan xushbo‘y choy.',
+      'Limonli issiq choy, choynakda tortiladi.',
+      '/images/choy.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '1 choynak', null, 5, 1, 0, 'Choy', 0, 1, 1, 0, 0, 17],
+    ['22222222-2222-4222-8222-222222222224', '11111111-1111-4111-8111-111111111106', 'gazsiz-suv', 'Gazsiz suv (0.5L / 1.5L)', '[]',
+      'Toza ichimlik suvi, 0.5L va 1.5L idishlarda.',
+      'Toza gazsiz ichimlik suvi.',
+      '/images/suv.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '0.5L / 1.5L', null, null, 1, 0, null, 0, 1, 1, 0, 0, 18],
+    ['22222222-2222-4222-8222-222222222225', '11111111-1111-4111-8111-111111111106', 'gazli-mineral-suv', 'Gazli mineral suv (Chortoq / Hydrolife)', '[]',
+      'Salqin gazli mineral suv, 0.5L va 1.5L hajmlarda.',
+      'Chortoq yoki Hydrolife gazli mineral suvi.',
+      '/images/suv.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '0.5L / 1.5L', null, null, 1, 0, null, 0, 1, 1, 0, 0, 19],
+    ['22222222-2222-4222-8222-222222222226', '11111111-1111-4111-8111-111111111106', 'gazli-ichimliklar', 'Coca-Cola / Fanta / Sprite (0.5L / 1.5L)', '[]',
+      'Salqin gazli ichimliklar assortimenti.',
+      'Coca-Cola, Fanta yoki Sprite (0.5L / 1.5L).',
+      '/images/kompot.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '0.5L / 1.5L', null, null, 1, 0, null, 0, 1, 1, 0, 0, 20],
+    ['22222222-2222-4222-8222-222222222227', '11111111-1111-4111-8111-111111111106', 'ayron', 'Ayron (stakan / grafin)', '[]',
+      'Oshni hazm qilishga yordam beruvchi salqin tabiiy ayron.',
+      'Stakan yoki grafinda tortiladigan salqin ayron.',
+      '/images/ayron.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', 'Stakan / grafin', null, null, 1, 0, 'Tabiiy', 0, 1, 1, 0, 0, 21],
+    ['22222222-2222-4222-8222-222222222228', '11111111-1111-4111-8111-111111111106', 'uy-kompoti', 'Uy kompoti (quruq meva / olcha)', '[]',
+      'Quruq mevalar va olchadan tayyorlangan uy kompoti.',
+      'Quruq meva yoki olchadan tayyorlangan mazali uy kompoti.',
+      '/images/kompot.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '1 grafin', null, null, 1, 0, 'Tabiiy', 0, 1, 1, 0, 0, 22],
+    ['22222222-2222-4222-8222-222222222229', '11111111-1111-4111-8111-111111111106', 'tabiiy-sharbat', 'Tabiiy sharbat (1L)', '[]',
+      'Turli mevalardan tabiiy sharbat, 1 litrlik qadoqda.',
+      '1 litrlik tabiiy meva sharbati.',
+      '/images/sharbat.jpg', 'generated_illustration', null, 'on_request', 'Narxini aniqlang', '1L', null, null, 1, 0, null, 0, 1, 1, 0, 0, 23],
     // Candidates
     ['22222222-2222-4222-8222-222222222215', '11111111-1111-4111-8111-111111111102', 'sariyogda-tayyorlangan-xoroz', 'Sariyog‘da tayyorlangan xo‘roz', '[]',
       'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanishi kutilmoqda.',

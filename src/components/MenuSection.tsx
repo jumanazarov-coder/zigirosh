@@ -25,11 +25,7 @@ interface MenuSectionProps {
 
 export function MenuSection({ settings, categories, products }: MenuSectionProps) {
   const { items: cartItems, addItem, updateQuantity } = useCart();
-  const defaultCategoryId = useMemo(
-    () => categories.find((c) => c.slug === 'milliy-oshlar')?.id || categories[0]?.id || 'all',
-    [categories]
-  );
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string>(defaultCategoryId);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -167,6 +163,22 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
             aria-label="Taom kategoriyalari"
             className="no-scrollbar mt-8 flex w-full min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap pb-1"
           >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedCategoryId === 'all'}
+              onClick={() => {
+                setSelectedCategoryId('all');
+                trackEvent('category_view', { category: 'Barcha taomlar' });
+              }}
+              className={`min-h-[44px] shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all ${
+                selectedCategoryId === 'all'
+                  ? 'bg-[#D9A441] text-[#0C0B09]'
+                  : 'border border-[#8C642F]/40 bg-[#19140F] text-[#D5C6B1] hover:border-[#D9A441]/70 hover:text-[#FFF8ED]'
+              }`}
+            >
+              Barcha taomlar
+            </button>
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -186,22 +198,6 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 {cat.name_uz}
               </button>
             ))}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedCategoryId === 'all'}
-              onClick={() => {
-                setSelectedCategoryId('all');
-                trackEvent('category_view', { category: 'Barcha taomlar' });
-              }}
-              className={`min-h-[44px] shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all ${
-                selectedCategoryId === 'all'
-                  ? 'bg-[#D9A441] text-[#0C0B09]'
-                  : 'border border-[#8C642F]/40 bg-[#19140F] text-[#D5C6B1] hover:border-[#D9A441]/70 hover:text-[#FFF8ED]'
-              }`}
-            >
-              Barcha taomlar
-            </button>
           </div>
 
           {/* Salad category pricing notice */}
@@ -254,14 +250,14 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                     <button
                       type="button"
                       onClick={() => openProductModal(product)}
-                      className="relative aspect-[4/3] w-full overflow-hidden bg-[#19140F] text-left"
+                      className="relative aspect-[16/10] w-full overflow-hidden bg-[#19140F] text-left"
                     >
                       <img
                         src={product.image_url || '/images/zigir-osh.jpg'}
                         alt={product.name_uz}
                         loading="eager"
                         decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B09]/65 via-transparent to-transparent" />
                       {product.promo_badge_uz && (
