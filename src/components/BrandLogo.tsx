@@ -40,10 +40,10 @@ export function BrandLogo({
     return (
       <div className="flex items-center gap-3">
         <img
-          src={src}
-          alt={businessName}
+          src="/images/logo.png"
+          alt="Logo"
           loading="eager"
-          decoding="async"
+          decoding="sync"
           className="h-10 w-10 shrink-0 rounded-full object-contain drop-shadow-[0_2px_8px_rgba(212,160,23,0.25)]"
         />
         {!compact && (

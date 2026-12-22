@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ClipboardList,
-  Database,
   Eye,
   EyeOff,
   LayoutDashboard,
@@ -213,7 +212,6 @@ export function AdminShell({
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[#D4A017]/20 bg-[#161311] lg:flex">
         <div className="border-b border-[#D4A017]/20 p-5">
           <BrandLogo businessName="Urganch Zig‘ir Oshi Markazi" variant="admin" />
-          <p className="mt-2 text-xs text-[#D5C6B1]">{admin.fullName}</p>
         </div>
 
         <nav aria-label="Admin navigatsiya" className="flex-1 space-y-1.5 p-3">
@@ -279,18 +277,6 @@ export function AdminShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
-          {dbStatus && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#D4A017]/20 bg-[#161311] px-4 py-2.5 text-xs">
-              <div className="flex items-center gap-2 text-[#D5C6B1]">
-                <Database className="h-4 w-4 text-[#D4A017]" />
-                <span>{dbStatus.labelUz}</span>
-              </div>
-              <span className={telegramConfigured ? 'text-emerald-300' : 'text-amber-300'}>
-                Telegram bot: {telegramConfigured ? 'Sozlangan' : 'Sozlanmagan (ixtiyoriy)'}
-              </span>
-            </div>
-          )}
-
           {children}
         </main>
       </div>

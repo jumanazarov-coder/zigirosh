@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
-import { motion } from 'motion/react';
 import {
   Info,
   Minus,
@@ -238,7 +237,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
             </div>
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProducts.map((product, index) => {
+              {filteredProducts.map((product) => {
                 const isOnline =
                   product.is_available &&
                   ((product.online_order_enabled && Boolean(product.price_uzs)) ||
@@ -252,12 +251,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       : 'Buyurtma berish';
 
                 return (
-                  <motion.article
+                  <article
                     key={product.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.35, delay: Math.min(index * 0.04, 0.25) }}
                     className="group flex flex-col overflow-hidden rounded-3xl border border-[#8C642F]/35 bg-[#261C14]/80 transition-colors hover:border-[#D9A441]/60"
                   >
                     <button
@@ -265,14 +260,12 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       onClick={() => openProductModal(product)}
                       className="relative aspect-[4/3] w-full overflow-hidden bg-[#19140F] text-left"
                     >
-                      <Image
-                        src={product.image_url}
+                      <img
+                        src={product.image_url || '/images/zigir-osh.jpg'}
                         alt={product.name_uz}
-                        fill
                         loading="eager"
                         decoding="async"
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B09]/65 via-transparent to-transparent" />
                       {product.promo_badge_uz && (
@@ -409,7 +402,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                         </div>
                       </div>
                     </div>
-                  </motion.article>
+                  </article>
                 );
               })}
             </div>

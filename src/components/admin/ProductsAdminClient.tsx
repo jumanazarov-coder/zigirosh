@@ -1,11 +1,54 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ImagePlus, Pencil, Plus, X } from 'lucide-react';
 import type { Category, Product } from '@/types/database';
 import { formatUzs } from '@/lib/format';
 
 type TabKey = 'products' | 'drafts' | 'categories';
+
+const PRESET_DISH_IMAGES = [
+  { label: 'Zig‘ir osh', url: '/images/zigir-osh.jpg' },
+  { label: 'Devzira palov', url: '/images/devzira-palov.jpg' },
+  { label: 'Chust oshi', url: '/images/chust-oshi.jpg' },
+  { label: 'Lazer palov', url: '/images/lazer-palov.jpg' },
+  { label: 'Suzma palov', url: '/images/suzma-palov.jpg' },
+  { label: 'Achchiq osh', url: '/images/achchiq-osh.jpg' },
+  { label: 'Yurt xo‘rozi', url: '/images/yurt-xorozi.jpg' },
+  { label: 'Achichuk', url: '/images/achichuk.jpg' },
+  { label: 'Suzma', url: '/images/suzma.jpg' },
+  { label: 'Tuzlamalar', url: '/images/tuzlamalar.jpg' },
+  { label: 'Mavsumiy salatlar', url: '/images/mavsumiy-salatlar.jpg' },
+];
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Faylni o‘qib bo‘lmadi.'));
+    reader.onload = () => {
+      const img = new window.Image();
+      img.onerror = () => reject(new Error('Rasm formati noto‘g‘ri.'));
+      img.onload = () => {
+        const maxWidth = 800;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas ishlamadi.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export function ProductsAdminClient({
   initialProducts,
@@ -19,13 +62,16 @@ export function ProductsAdminClient({
   const [activeTab, setActiveTab] = useState<TabKey>('products');
   const [toast, setToast] = useState<string | null>(null);
 
-  // Add product modal
-  const [showAdd, setShowAdd] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newCat, setNewCat] = useState(initialCategories[0]?.id || '');
-  const [newDesc, setNewDesc] = useState('');
-  const [newPrice, setNewPrice] = useState('');
-  const [newUnit, setNewUnit] = useState('1 porsiya');
+  // Add / Edit product modal state
+  const [modalMode, setModalMode] = useState<'add' | 'edit' | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formName, setFormName] = useState('');
+  const [formCat, setFormCat] = useState(initialCategories[0]?.id || '');
+  const [formDesc, setFormDesc] = useState('');
+  const [formPrice, setFormPrice] = useState('');
+  const [formUnit, setFormUnit] = useState('1 porsiya');
+  const [formImageUrl, setFormImageUrl] = useState('/images/zigir-osh.jpg');
+  const [saving, setSaving] = useState(false);
 
   // Add category
   const [newCatName, setNewCatName] = useState('');
@@ -57,36 +103,90 @@ export function ProductsAdminClient({
     }
   };
 
-  const handleCreateProduct = async (e: React.FormEvent) => {
+  const openAddModal = () => {
+    setModalMode('add');
+    setEditingId(null);
+    setFormName('');
+    setFormCat(categories[0]?.id || '');
+    setFormDesc('');
+    setFormPrice('');
+    setFormUnit('1 porsiya');
+    setFormImageUrl('/images/zigir-osh.jpg');
+  };
+
+  const openEditModal = (p: Product) => {
+    setModalMode('edit');
+    setEditingId(p.id);
+    setFormName(p.name_uz);
+    setFormCat(p.category_id);
+    setFormDesc(p.short_description_uz);
+    setFormPrice(p.price_uzs ? String(p.price_uzs) : '');
+    setFormUnit(p.measurement_unit_uz);
+    setFormImageUrl(p.image_url || '/images/zigir-osh.jpg');
+  };
+
+  const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setFormImageUrl(compressed);
+      showToast('Rasm tayyorlandi.');
+    } catch {
+      showToast('Rasmni qayta ishlashda xatolik yuz berdi.');
+    }
+  };
+
+  const handleSaveModal = async (e: React.FormEvent) => {
     e.preventDefault();
-    const priceNum = newPrice ? Number(newPrice) : null;
-    const res = await fetch('/api/admin/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        category_id: newCat || categories[0]?.id,
-        name_uz: newName,
-        short_description_uz: newDesc,
-        image_url: '/images/zigir-osh.jpg',
-        price_uzs: priceNum,
-        price_type: priceNum ? 'fixed' : 'on_request',
-        price_display_uz: priceNum ? formatUzs(priceNum) : 'Buyurtma asosida',
-        measurement_unit_uz: newUnit,
-        online_order_enabled: Boolean(priceNum && priceNum > 0),
-        is_published: true,
-        is_draft: false,
-      }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.product) {
-        setProducts((prev) => [...prev, data.product]);
+    if (saving) return;
+    setSaving(true);
+    try {
+      const priceNum = formPrice ? Number(formPrice) : null;
+      const finalImg = formImageUrl.trim() || '/images/zigir-osh.jpg';
+
+      if (modalMode === 'add') {
+        const res = await fetch('/api/admin/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category_id: formCat || categories[0]?.id,
+            name_uz: formName,
+            short_description_uz: formDesc,
+            image_url: finalImg,
+            price_uzs: priceNum,
+            price_type: priceNum ? 'fixed' : 'on_request',
+            price_display_uz: priceNum ? formatUzs(priceNum) : 'Buyurtma asosida',
+            measurement_unit_uz: formUnit,
+            online_order_enabled: Boolean(priceNum && priceNum > 0),
+            is_published: true,
+            is_draft: false,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.product) {
+            setProducts((prev) => [...prev, data.product]);
+          }
+          setModalMode(null);
+          showToast('Yangi taom qo‘shildi.');
+        }
+      } else if (modalMode === 'edit' && editingId) {
+        const patch: Partial<Product> = {
+          category_id: formCat,
+          name_uz: formName.trim(),
+          short_description_uz: formDesc.trim(),
+          image_url: finalImg,
+          price_uzs: priceNum && priceNum > 0 ? Math.round(priceNum) : null,
+          price_display_uz: priceNum && priceNum > 0 ? formatUzs(priceNum) : 'Buyurtma asosida',
+          measurement_unit_uz: formUnit.trim() || '1 porsiya',
+          online_order_enabled: Boolean(priceNum && priceNum > 0),
+        };
+        await patchProduct(editingId, patch);
+        setModalMode(null);
       }
-      setShowAdd(false);
-      setNewName('');
-      setNewDesc('');
-      setNewPrice('');
-      showToast('Yangi taom qo‘shildi.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -133,8 +233,8 @@ export function ProductsAdminClient({
               <img
                 src={p.image_url || '/images/zigir-osh.jpg'}
                 alt={p.name_uz}
-                loading="lazy"
-                decoding="async"
+                loading="eager"
+                decoding="sync"
                 onError={(e) => {
                   const target = e.currentTarget;
                   if (!target.dataset.fallback) {
@@ -171,7 +271,6 @@ export function ProductsAdminClient({
 
             {/* 1-Click Toggle & Actions */}
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* 1-Click Stock Toggle Switch */}
               <button
                 type="button"
                 role="switch"
@@ -193,6 +292,15 @@ export function ProductsAdminClient({
 
               <button
                 type="button"
+                onClick={() => openEditModal(p)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#D4A017]/15 px-4 py-2 text-xs font-bold text-[#F5C144] hover:bg-[#D4A017]/25"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Tahrirlash</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   patchProduct(p.id, {
                     is_published: !p.is_published,
@@ -202,27 +310,6 @@ export function ProductsAdminClient({
                 className="min-h-[44px] rounded-full border border-[#D4A017]/30 px-4 py-2 text-xs font-semibold text-[#FAF6F0] hover:border-[#D4A017]"
               >
                 {p.is_published ? 'Qoralamaga olish' : 'Chop etish'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const input = prompt(
-                    `"${p.name_uz}" uchun yangi narx (so‘mda, faqat raqam):`,
-                    p.price_uzs ? String(p.price_uzs) : ''
-                  );
-                  if (input === null) return;
-                  const num = Number(input);
-                  if (num > 0) {
-                    patchProduct(p.id, {
-                      price_uzs: Math.round(num),
-                      price_display_uz: formatUzs(num),
-                    });
-                  }
-                }}
-                className="min-h-[44px] rounded-full bg-[#D4A017]/15 px-4 py-2 text-xs font-bold text-[#F5C144] hover:bg-[#D4A017]/25"
-              >
-                Narxni tahrirlash
               </button>
             </div>
           </div>
@@ -284,7 +371,7 @@ export function ProductsAdminClient({
 
         <button
           type="button"
-          onClick={() => setShowAdd(true)}
+          onClick={openAddModal}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-sm font-bold text-[#0B0A09] hover:bg-[#F5C144]"
         >
           <Plus className="h-4 w-4" />
@@ -332,29 +419,89 @@ export function ProductsAdminClient({
         </div>
       )}
 
-      {/* Add Product Modal */}
-      {showAdd && (
+      {/* Add / Edit Product Modal with Image Upload */}
+      {modalMode && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setShowAdd(false)}
+          onClick={() => setModalMode(null)}
         >
           <form
-            onSubmit={handleCreateProduct}
+            onSubmit={handleSaveModal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-3xl border border-[#D4A017]/35 bg-[#161311] p-6"
+            className="max-h-[90vh] w-full max-w-lg space-y-3.5 overflow-y-auto rounded-3xl border border-[#D4A017]/35 bg-[#161311] p-6"
           >
-            <h2 className="font-display-serif text-xl font-bold">Yangi taom qo‘shish</h2>
+            <div className="flex items-center justify-between">
+              <h2 className="font-display-serif text-xl font-bold text-[#FAF6F0]">
+                {modalMode === 'add' ? 'Yangi taom qo‘shish' : 'Taomni tahrirlash'}
+              </h2>
+              <button
+                type="button"
+                aria-label="Yopish"
+                onClick={() => setModalMode(null)}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/30 text-[#D5C6B1]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Image Upload & Live Preview */}
+            <div className="rounded-2xl border border-[#D4A017]/25 bg-[#0B0A09] p-3.5">
+              <span className="mb-2 block text-xs font-semibold text-[#D5C6B1]">Rasm</span>
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={formImageUrl || '/images/zigir-osh.jpg'}
+                  alt="Taom rasmi"
+                  className="h-20 w-24 shrink-0 rounded-xl border border-[#D4A017]/30 object-cover"
+                />
+                <div className="flex flex-1 flex-col gap-2">
+                  <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4A017]/40 bg-[#161311] px-3 text-xs font-bold text-[#F5C144] hover:border-[#D4A017]">
+                    <ImagePlus className="h-4 w-4" />
+                    <span>Qurilmadan rasm yuklash</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Yoki rasm havolasi (URL)..."
+                    value={formImageUrl.startsWith('data:') ? '' : formImageUrl}
+                    onChange={(e) => setFormImageUrl(e.target.value)}
+                    className="min-h-[38px] w-full rounded-xl border border-[#D4A017]/25 bg-[#161311] px-3 text-xs text-[#FAF6F0]"
+                  />
+                </div>
+              </div>
+              <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
+                {PRESET_DISH_IMAGES.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => setFormImageUrl(preset.url)}
+                    className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
+                      formImageUrl === preset.url
+                        ? 'border-[#D4A017] bg-[#D4A017]/20 text-[#F5C144]'
+                        : 'border-[#D4A017]/20 text-[#D5C6B1]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <input
               type="text"
               required
               placeholder="Taom nomi *"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
+              value={formName}
+              onChange={(e) => setFormName(e.target.value)}
               className="min-h-[44px] w-full rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
             />
             <select
-              value={newCat}
-              onChange={(e) => setNewCat(e.target.value)}
+              value={formCat}
+              onChange={(e) => setFormCat(e.target.value)}
               className="min-h-[44px] w-full rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
             >
               {categories.map((c) => (
@@ -367,39 +514,40 @@ export function ProductsAdminClient({
               required
               rows={2}
               placeholder="Qisqa tavsif *"
-              value={newDesc}
-              onChange={(e) => setNewDesc(e.target.value)}
+              value={formDesc}
+              onChange={(e) => setFormDesc(e.target.value)}
               className="w-full rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] p-3 text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
                 placeholder="Narxi (so‘m)"
-                value={newPrice}
-                onChange={(e) => setNewPrice(e.target.value)}
+                value={formPrice}
+                onChange={(e) => setFormPrice(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
               />
               <input
                 type="text"
                 placeholder="O‘lchov birligi"
-                value={newUnit}
-                onChange={(e) => setNewUnit(e.target.value)}
+                value={formUnit}
+                onChange={(e) => setFormUnit(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => setModalMode(null)}
                 className="min-h-[44px] rounded-full border border-[#D4A017]/30 px-5 py-2 text-xs font-semibold"
               >
                 Bekor qilish
               </button>
               <button
                 type="submit"
-                className="min-h-[44px] rounded-full bg-[#D4A017] px-5 py-2 text-xs font-bold text-[#0B0A09]"
+                disabled={saving}
+                className="min-h-[44px] rounded-full bg-[#D4A017] px-5 py-2 text-xs font-bold text-[#0B0A09] disabled:opacity-60"
               >
-                Saqlash
+                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
               </button>
             </div>
           </form>

@@ -1,13 +1,11 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
-import { motion } from 'motion/react';
 import { Clock, ExternalLink, MapPin, Phone, Sparkles } from 'lucide-react';
-import { InstagramIcon } from './BrandLogo';
 import type { BusinessSettings } from '@/types/database';
 import { formatPhoneHref } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
+import { InstagramIcon } from './BrandLogo';
 
 interface HeroSectionProps {
   settings: BusinessSettings;
@@ -29,12 +27,7 @@ export function HeroSection({ settings, onOpenOrderChoice }: HeroSectionProps) {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Editorial Text Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="order-2 flex min-w-0 flex-col items-start lg:order-1 lg:col-span-6"
-          >
+          <div className="order-2 flex min-w-0 flex-col items-start lg:order-1 lg:col-span-6">
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#D9A441]">
                 URGANCH • XORAZM
@@ -114,30 +107,18 @@ export function HeroSection({ settings, onOpenOrderChoice }: HeroSectionProps) {
                 <span>Urganch, Eski mashina bozori ro‘parasi.</span>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Hero Food Visual */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            className="order-1 min-w-0 lg:order-2 lg:col-span-6"
-          >
+          <div className="order-1 min-w-0 lg:order-2 lg:col-span-6">
             <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-3xl border border-[#8C642F]/45 bg-[#261C14] shadow-2xl shadow-black/60 lg:aspect-[5/4]">
-              <motion.div
-                animate={{ scale: [1, 1.035, 1] }}
-                transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative h-full w-full"
-              >
-                <Image
-                  src={settings.hero_image_url || '/images/zigir-osh.jpg'}
-                  alt="Urganch Zig‘ir Oshi Markazi — Xorazm zig‘ir oshi an’anaviy laganda"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </motion.div>
+              <img
+                src={settings.hero_image_url || '/images/zigir-osh.jpg'}
+                alt="Urganch Zig‘ir Oshi Markazi — Xorazm zig‘ir oshi an’anaviy laganda"
+                loading="eager"
+                decoding="sync"
+                className="h-full w-full object-cover"
+              />
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0B09]/70 via-transparent to-transparent"
@@ -151,7 +132,7 @@ export function HeroSection({ settings, onOpenOrderChoice }: HeroSectionProps) {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Four Horizontal Trust Indicators */}
