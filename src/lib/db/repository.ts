@@ -514,7 +514,13 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
       .single();
 
     if (orderErr || !orderRow) {
-      throw new Error('Buyurtmani saqlaşda xatolik yuz berdi.');
+      console.error('[createOrderAtomic] Supabase orders insert failed:', orderErr);
+      const errDetail = orderErr
+        ? [orderErr.message, orderErr.code ? `[${orderErr.code}]` : '', orderErr.details || '']
+            .filter(Boolean)
+            .join(' ')
+        : 'Nomaʼlum baza xatoligi';
+      throw new Error(`Buyurtmani saqlaşda xatolik yuz berdi: ${errDetail}`);
     }
 
     const itemsPayload = resolvedItems.map((it) => ({
@@ -532,19 +538,26 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
 
     const { error: itemsErr } = await sb.from('order_items').insert(itemsPayload);
     if (itemsErr) {
+      console.error('[createOrderAtomic] Supabase order_items insert failed:', itemsErr);
       await sb.from('orders').delete().eq('id', orderId);
-      throw new Error('Buyurtma tarkibini saqlaşda xatolik yuz berdi.');
+      const itemDetail = [itemsErr.message, itemsErr.code ? `[${itemsErr.code}]` : '', itemsErr.details || '']
+        .filter(Boolean)
+        .join(' ');
+      throw new Error(`Buyurtma tarkibini saqlaşda xatolik yuz berdi: ${itemDetail}`);
     }
 
-    await sb.from('order_status_history').insert({
+    const { error: histErr } = await sb.from('order_status_history').insert({
       id: crypto.randomUUID(),
       order_id: orderId,
       status: 'new',
       note_uz: 'Buyurtma mijoz tomonidan yuborildi',
       changed_by: 'customer',
     });
+    if (histErr) {
+      console.error('[createOrderAtomic] order_status_history insert warning:', histErr);
+    }
 
-    await sb.from('notification_jobs').insert({
+    const { error: notifErr } = await sb.from('notification_jobs').insert({
       id: crypto.randomUUID(),
       channel: 'telegram',
       event_type: 'new_order',
@@ -552,6 +565,9 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
       payload: { orderRef, subtotalUzs },
       status: 'pending',
     });
+    if (notifErr) {
+      console.error('[createOrderAtomic] notification_jobs insert warning:', notifErr);
+    }
 
     return {
       order: {
@@ -630,8 +646,8 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
 
     const insertItem = db.prepare(`
       INSERT INTO order_items (id, order_id, product_id, variant_id,
-        product_name_snapşot, variant_label_snapşot, unit_snapşot,
-        unit_price_uzs_snapşot, quantity, line_total_uzs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        product_name_snapshot, variant_label_snapshot, unit_snapshot,
+        unit_price_uzs_snapshot, quantity, line_total_uzs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const savedItems: OrderItem[] = [];
@@ -861,7 +877,12 @@ export async function createCeremonyInquiry(input: {
       })
       .select('*')
       .single();
-    if (error || !data) throw new Error('Sörovni saqlaşda xatolik yuz berdi.');
+    if (error || !data) {
+      console.error('[createCeremonyInquiry] Supabase insert failed:', error);
+      throw new Error(
+        error ? `Sörovni saqlaşda xatolik yuz berdi: ${error.message}` : 'Sörovni saqlaşda xatolik yuz berdi.'
+      );
+    }
     return data as CeremonyInquiry;
   }
 
@@ -934,10 +955,10 @@ export async function upsertAdminProfileLocal(email: string, fullName: string, r
   if (!db) return;
   const existing = db.prepare('SELECT id FROM admin_profiles WHERE lower(email) = lower(?)').get(email) as { id: string } | undefined;
   if (existing) {
-    db.prepare('UPDATE admin_profiles SET full_name = ?, role_id = ?, password_haş = ?, is_active = 1, updated_at = datetime("now") WHERE id = ?')
+    db.prepare('UPDATE admin_profiles SET full_name = ?, role_id = ?, password_hash = ?, is_active = 1, updated_at = datetime("now") WHERE id = ?')
       .run(fullName, roleId, passwordHash, existing.id);
   } else {
-    db.prepare('INSERT INTO admin_profiles (id, email, full_name, role_id, password_haş, is_active) VALUES (?, ?, ?, ?, ?, 1)')
+    db.prepare('INSERT INTO admin_profiles (id, email, full_name, role_id, password_hash, is_active) VALUES (?, ?, ?, ?, ?, 1)')
       .run(crypto.randomUUID(), email.toLowerCase(), fullName, roleId, passwordHash);
   }
 }

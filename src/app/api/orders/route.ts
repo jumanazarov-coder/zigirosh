@@ -79,7 +79,11 @@ export async function POST(req: NextRequest) {
       { status: isDuplicate ? 200 : 201 }
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Buyurtmani yuborib bölmadi. Qayta urinib köring yoki bizga qönğiroq qiling.';
+    console.error('[POST /api/orders] error:', err);
+    const msg =
+      err instanceof Error && err.message
+        ? err.message
+        : 'Buyurtmani yuborib bölmadi. Qayta urinib köring yoki bizga qönğiroq qiling.';
     return NextResponse.json({ error: msg }, { status: 400 });
   }
 }
