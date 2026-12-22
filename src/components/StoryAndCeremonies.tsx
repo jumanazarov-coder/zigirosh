@@ -199,15 +199,13 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
               )}
             </div>
 
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#8C642F]/40 lg:col-span-6">
-              <Image
-                src={settings.ceremony_image_url || '/images/toy-oshi-kazan.jpg'}
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#8C642F]/40 bg-[#161311] lg:col-span-6">
+              <img
+                src={settings.ceremony_image_url || '/images/toy-oshi-kazan.webp'}
                 alt="To‘y va marosimlar uchun katta qozonda osh tayyorlash"
-                fill
-                loading="lazy"
+                loading="eager"
                 decoding="async"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
+                className="h-full w-full object-cover"
               />
             </div>
           </div>
@@ -220,7 +218,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D4A017]/30 bg-[#161311] shadow-2xl lg:col-span-5">
               <Image
-                src="/images/chef-mansurbek.jpg"
+                src="/images/chef-mansurbek.webp"
                 alt="Mansurbek Yusupov — Bosh Oshpaz"
                 fill
                 loading="eager"

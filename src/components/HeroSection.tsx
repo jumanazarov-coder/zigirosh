@@ -113,7 +113,7 @@ export function HeroSection({ settings, onOpenOrderChoice }: HeroSectionProps) {
           <div className="order-1 min-w-0 lg:order-2 lg:col-span-6">
             <div className="relative mx-auto aspect-[4/3] w-full max-w-2xl overflow-hidden rounded-3xl border border-[#8C642F]/45 bg-[#261C14] shadow-2xl shadow-black/60 lg:aspect-[5/4]">
               <img
-                src={settings.hero_image_url || '/images/zigir-osh.jpg'}
+                src={settings.hero_image_url || '/images/zigir-osh.webp'}
                 alt="Urganch Zig‘ir Oshi Markazi — Xorazm zig‘ir oshi an’anaviy laganda"
                 loading="eager"
                 decoding="sync"

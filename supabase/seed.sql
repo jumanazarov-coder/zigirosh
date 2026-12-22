@@ -24,7 +24,7 @@ INSERT INTO business_settings (
   'Mansurbek Yusupov',
   'Urganch Zig‘ir Oshi Markazi asoschisi va bosh oshpazi',
   'Xorazmda mehmonni ochiq yuz, samimiy so‘z va to‘kin dasturxon bilan kutib olishadi. Urganch Zig‘ir Oshi Markazida ham ana shu mehmondo‘stlik an’analarini davom ettiramiz. Biz uchun osh shunchaki taom emas. U oila, do‘stlar va yaqinlarni bir dasturxon atrofida jamlaydigan milliy qadriyatdir. Har bir buyurtmaga alohida e’tibor, har bir dasturxonga Xorazm mehri.',
-  '/images/chef-mansurbek.jpg',
+  '/images/chef-mansurbek.webp',
   'Xorazm mehri. Haqiqiy osh ta’mi.',
   '["Maxsus retsept. O‘zgacha ta’m.", "Qozondan dasturxoningizgacha.", "Har donasida Xorazm mehri.", "Bir lagan osh, bir dasturxon mehr."]'::jsonb,
   'Xushbo‘y zig‘ir yog‘i, dona-dona guruch va ishtaha ochar go‘sht. Buyurtmangiz asosida tayyorlangan yangi va issiq oshdan bahramand bo‘ling.',
@@ -47,11 +47,11 @@ INSERT INTO business_settings (
   '4,3 / 5',
   40,
   'Yetkazib berish narxi operator bilan kelishiladi.',
-  '/images/zigir-osh.jpg',
-  '/images/zigir-osh.jpg',
-  '/images/toy-oshi-kazan.jpg',
-  '/images/dasturxon-joy.jpg',
-  '/images/chust-oshi.jpg'
+  '/images/zigir-osh.webp',
+  '/images/zigir-osh.webp',
+  '/images/toy-oshi-kazan.webp',
+  '/images/dasturxon-joy.webp',
+  '/images/chust-oshi.webp'
 ) ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO business_hours (day_of_week, day_name_uz, open_time, close_time, is_closed) VALUES
@@ -85,112 +85,175 @@ INSERT INTO products (
   ('22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111101', 'zigir-osh', 'Zig‘ir osh', '[]'::jsonb,
    'Haqiqiy Xorazm zig‘ir yog‘ida tayyorlangan xushbo‘y osh. Dona-dona guruch, go‘sht va sabzining betakror uyg‘unligi.',
    'Xorazm zig‘ir yog‘ining xushbo‘y ifori, dona-dona guruch va ishtaha ochar go‘sht bir laganda jam bo‘ladi. Har bir luqmada milliy oshimizning o‘zgacha ta’mini his eting.',
-   '/images/zigir-osh.jpg', 'generated_illustration', 30000, 'fixed', '30 000 so‘m',
+   '/images/zigir-osh.webp', 'generated_illustration', 30000, 'fixed', '30 000 so‘m',
    '1 porsiya', 1, 40, true, true, 'Asosiy taomimiz', true, true, true, false, false, 1),
 
   -- 02 Devzira palov
   ('22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111101', 'devzira-palov', 'Devzira palov', '[]'::jsonb,
    'Devzira guruchining o‘ziga xos ta’mi, shirali go‘sht va sabzining yoqimli uyg‘unligi. To‘yimli palovni xush ko‘ruvchilar uchun ajoyib tanlov.',
    'Devzira guruchining o‘ziga xos ta’mi, shirali go‘sht va sabzining yoqimli uyg‘unligi. 1 kg (8 kishilik) variantini onlayn buyurtma qilishingiz, 0,5 kg va 1 porsiya variantlari narxini esa telefon orqali aniqlashtirishingiz mumkin.',
-   '/images/devzira-palov.jpg', 'generated_illustration', 420000, 'variant', '420 000 so‘m',
+   '/images/devzira-palov.webp', 'generated_illustration', 420000, 'variant', '420 000 so‘m',
    '1 kg', 8, 40, true, true, '8 kishilik', true, true, true, false, false, 2),
 
   -- 03 Chust oshi
   ('22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111101', 'chust-oshi', 'Chust oshi', '[]'::jsonb,
    'Vodiydan Urganch dasturxoniga. Chust oshining o‘ziga xos ta’mi va xushbo‘y iforidan bahramand bo‘ling.',
    'Vodiydan Urganch dasturxoniga. 1 kilogrammlik buyurtma 8 kishiga mo‘ljallangan.',
-   '/images/chust-oshi.jpg', 'generated_illustration', 420000, 'fixed', '420 000 so‘m',
+   '/images/chust-oshi.webp', 'generated_illustration', 420000, 'fixed', '420 000 so‘m',
    '1 kg', 8, 40, true, true, 'Vodiy ta’mi', true, true, true, false, false, 3),
 
   -- 04 Lazer palov
   ('22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111101', 'lazer-palov', 'Lazer palov', '[]'::jsonb,
    'Uzun va dona-dona guruch, go‘sht hamda sabzining nafis uyg‘unligi. Oilaviy dasturxon uchun mazali tanlov.',
    'Uzun va dona-dona lazer guruchidan tayyorlangan oilaviy palov. 1 kilogrammlik buyurtma 8 kishiga mo‘ljallangan.',
-   '/images/lazer-palov.jpg', 'generated_illustration', 330000, 'fixed', '330 000 so‘m',
+   '/images/lazer-palov.webp', 'generated_illustration', 330000, 'fixed', '330 000 so‘m',
    '1 kg', 8, 40, true, true, '8 kishilik', true, true, true, false, false, 4),
 
   -- 05 Suzma palov
   ('22222222-2222-4222-8222-222222222205', '11111111-1111-4111-8111-111111111101', 'suzma-palov', 'Suzma palov', '[]'::jsonb,
    'O‘ziga xos tayyorlanish usuli va yoqimli ta’mi bilan ajralib turadigan milliy palov. Porsiyada ham, kilogramm hisobida ham buyurtma qilishingiz mumkin.',
    'Porsiyada ham, kilogramm hisobida ham buyurtma qilishingiz mumkin. Olib ketish mumkin.',
-   '/images/suzma-palov.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/suzma-palov.webp', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Porsiya / kg', NULL, 40, true, false, 'Olib ketish mumkin', false, true, true, false, false, 5),
 
   -- 06 Achchiq osh
   ('22222222-2222-4222-8222-222222222206', '11111111-1111-4111-8111-111111111101', 'achchiq-osh', 'Achchiq osh', '[]'::jsonb,
    'Achchiq ta’mni xush ko‘ruvchilar uchun maxsus tayyorlanadigan ishtaha ochar osh. Buyurtma tafsilotlarini telefon orqali kelishib oling.',
    'Achchiq ta’mni xush ko‘ruvchilar uchun maxsus tayyorlanadigan ishtaha ochar osh.',
-   '/images/chust-oshi.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/chust-oshi.webp', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Buyurtma asosida', NULL, 40, true, false, 'Achchiq', false, true, true, false, false, 6),
 
   -- 07 Toshkent oshi
   ('22222222-2222-4222-8222-222222222207', '11111111-1111-4111-8111-111111111101', 'toshkent-oshi', 'Toshkent oshi', '[]'::jsonb,
    'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring. Yaqinlaringiz bilan baham ko‘rishga munosib dasturxon taomi.',
    'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring.',
-   '/images/toshkent-oshi.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/toshkent-oshi.webp', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Buyurtma asosida', NULL, 40, true, false, NULL, false, true, true, false, false, 7),
 
   -- 08 To'y oshi
   ('22222222-2222-4222-8222-222222222208', '11111111-1111-4111-8111-111111111103', 'toy-oshi', 'To‘y oshi', '[]'::jsonb,
    'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Mehmonlar soni, taom miqdori va xizmat tafsilotlarini oldindan kelishib olamiz.',
    'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Tayyorlanish vaqti va narx mehmonlar soniga qarab alohida kelishiladi.',
-   '/images/toy-oshi.jpg', 'generated_illustration', NULL, 'negotiated', 'Kelishilgan narxda',
+   '/images/toy-oshi.webp', 'generated_illustration', NULL, 'negotiated', 'Kelishilgan narxda',
    'Katta qozon', NULL, NULL, true, false, 'Marosimlar uchun', false, true, true, false, false, 8),
 
   -- 09 Jizli / Ijjonli yurt xo'rozi
   ('22222222-2222-4222-8222-222222222209', '11111111-1111-4111-8111-111111111102', 'jizli-yurt-xorozi', 'Jizli / Ijjonli yurt xo‘rozi', '["Jaydari xo‘roz"]'::jsonb,
    'Dumba bilan tayyorlanadigan yurt xo‘rozi. Go‘shtli taomlarni xush ko‘ruvchilar uchun o‘ziga xos va serlazzat tanlov.',
    'Dumba bilan tayyorlanadigan yurt xo‘rozi (Jaydari xo‘roz). 1 kg narxi 150 000 so‘m. Buyurtma vazni va mavjudligini telefon orqali aniqlashtiring.',
-   '/images/jizli-xoroz.jpg', 'generated_illustration', 150000, 'fixed', '150 000 so‘m',
+   '/images/jizli-xoroz.webp', 'generated_illustration', 150000, 'fixed', '150 000 so‘m',
    '1 kg', NULL, NULL, true, false, 'Maxsus taom', false, true, true, false, false, 9),
 
   -- 10 Shappik xo'roz
   ('22222222-2222-4222-8222-222222222210', '11111111-1111-4111-8111-111111111102', 'shappik-xoroz', 'Shappik xo‘roz', '[]'::jsonb,
    'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi. Dasturxoningizga o‘zgacha lazzat qo‘shing.',
    'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi.',
-   '/images/shappik-xoroz.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/shappik-xoroz.webp', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Buyurtma asosida', NULL, NULL, true, false, NULL, false, true, true, false, false, 10),
 
   -- 11 Achichuk
   ('22222222-2222-4222-8222-222222222211', '11111111-1111-4111-8111-111111111104', 'achichuk', 'Achichuk', '["Shakarob"]'::jsonb,
    'Oshga hamroh bo‘ladigan yengil va ishtaha ochar an’anaviy salat.',
    'Oshga hamroh bo‘ladigan yengil va ishtaha ochar an’anaviy salat (Shakarob). Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
-   '/images/achichuk.jpg', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
+   '/images/achichuk.webp', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
    '1 porsiya', NULL, 10, true, false, NULL, false, true, true, false, false, 11),
 
   -- 12 Suzma
   ('22222222-2222-4222-8222-222222222212', '11111111-1111-4111-8111-111111111104', 'suzma', 'Suzma', '[]'::jsonb,
    'Milliy taomlarimiz bilan birga tortiladigan yoqimli va mayin suzma.',
    'Milliy taomlarimiz bilan birga tortiladigan yoqimli va mayin suzma. Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
-   '/images/suzma.jpg', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
+   '/images/suzma.webp', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
    '1 porsiya', NULL, 5, true, false, NULL, false, true, true, false, false, 12),
 
   -- 13 Tuzlamalar
   ('22222222-2222-4222-8222-222222222213', '11111111-1111-4111-8111-111111111104', 'tuzlamalar', 'Tuzlamalar', '[]'::jsonb,
    'Oshning ta’mini to‘ldiradigan ishtaha ochar tuzlamalar.',
-   'Oshning ta’mini to‘ldiradigan ishtaha ochar tuzlamalar. Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
-   '/images/tuzlamalar.jpg', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
-   '1 porsiya', NULL, 5, true, false, NULL, false, true, true, false, false, 13),
+   'Oshning ta’mini to‘ldiradigan ishtaha ochar tuzlamalar. 1 porsiya narxi 12 000 so‘m.',
+   '/images/tuzlamalar.webp', 'generated_illustration', 12000, 'fixed', '12 000 so‘m',
+   '1 porsiya', NULL, 5, true, false, NULL, true, true, true, false, false, 13),
 
   -- 14 Mavsumiy salatlar
   ('22222222-2222-4222-8222-222222222214', '11111111-1111-4111-8111-111111111104', 'mavsumiy-salatlar', 'Mavsumiy salatlar', '[]'::jsonb,
    'Mavsumga qarab o‘zgarib turadigan salatlar assortimentidan o‘zingizga yoqqanini tanlang.',
-   'Mavsumga qarab o‘zgarib turadigan salatlar assortimenti. Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
-   '/images/mavsumiy-salatlar.jpg', 'generated_illustration', NULL, 'estimated_range', 'Narxini aniqlang',
-   '1 porsiya', NULL, 10, true, false, NULL, false, true, true, false, false, 14),
+   'Mavsumga qarab o‘zgarib turadigan salatlar assortimenti. 1 porsiya narxi 15 000 so‘m.',
+   '/images/mavsumiy-salatlar.webp', 'generated_illustration', 15000, 'fixed', '15 000 so‘m',
+   '1 porsiya', NULL, 10, true, false, NULL, true, true, true, false, false, 14),
+
+  -- 15 Ko'k choy
+  ('22222222-2222-4222-8222-222222222217', '11111111-1111-4111-8111-111111111106', 'kok-choy', 'Ko‘k choy (choynak)', '[]'::jsonb,
+   'Xushbo‘y ko‘k choy, issiq osh bilan dasturxon ko‘rki.',
+   'O‘zbek milliy choynagida damlangan xushbo‘y ko‘k choy.',
+   '/images/kok-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m',
+   '1 choynak', NULL, 5, true, false, 'Choy', true, true, true, false, false, 15),
+
+  -- 16 Qora choy
+  ('22222222-2222-4222-8222-222222222218', '11111111-1111-4111-8111-111111111106', 'qora-choy', 'Qora choy (choynak)', '[]'::jsonb,
+   'An’anaviy qora choy, issiq choynakda tortiladi.',
+   'To‘yimli oshdan so‘ng ichiladigan an’anaviy qora choy.',
+   '/images/qora-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m',
+   '1 choynak', NULL, 5, true, false, 'Choy', true, true, true, false, false, 16),
+
+  -- 17 Limonli choy
+  ('22222222-2222-4222-8222-222222222219', '11111111-1111-4111-8111-111111111106', 'limonli-choy', 'Limonli choy (choynak)', '[]'::jsonb,
+   'Yangi limon bo‘laklari bilan xushbo‘y choy.',
+   'Yangi kesilgan limon bilan damlangan issiq choy.',
+   '/images/limonli-choy.webp', 'generated_illustration', 10000, 'fixed', '10 000 so‘m',
+   '1 choynak', NULL, 5, true, false, 'Choy', true, true, true, false, false, 17),
+
+  -- 18 Gazsiz suv
+  ('22222222-2222-4222-8222-222222222220', '11111111-1111-4111-8111-111111111106', 'gazsiz-suv', 'Gazsiz suv (0.5L / 1.5L)', '[]'::jsonb,
+   'Toza ichimlik suvi, 0.5L va 1.5L idishlarda.',
+   'Salqin va toza gazsiz ichimlik suvi.',
+   '/images/gazsiz-suv.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m',
+   '0.5L / 1.5L', NULL, 5, true, false, NULL, true, true, true, false, false, 18),
+
+  -- 19 Gazli mineral suv
+  ('22222222-2222-4222-8222-222222222221', '11111111-1111-4111-8111-111111111106', 'gazli-mineral-suv', 'Gazli mineral suv (Chortoq / Hydrolife)', '[]'::jsonb,
+   'Salqin gazli mineral suv, 0.5L va 1.5L hajmlarda.',
+   'Chortoq va Hydrolife gazli mineral suvlari.',
+   '/images/gazli-suv.webp', 'generated_illustration', 7000, 'fixed', '7 000 so‘m',
+   '0.5L / 1.5L', NULL, 5, true, false, NULL, true, true, true, false, false, 19),
+
+  -- 20 Coca-Cola / Fanta / Sprite
+  ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111106', 'gazli-ichimliklar', 'Coca-Cola / Fanta / Sprite (0.5L / 1.5L)', '[]'::jsonb,
+   'Salqin gazli ichimliklar assortimenti.',
+   'Muzdek Coca-Cola, Fanta va Sprite ichimliklari.',
+   '/images/gazli-ichimlik.webp', 'generated_illustration', 10000, 'fixed', '10 000 so‘m',
+   '0.5L / 1.5L', NULL, 5, true, false, NULL, true, true, true, false, false, 20),
+
+  -- 21 Ayron
+  ('22222222-2222-4222-8222-222222222223', '11111111-1111-4111-8111-111111111106', 'ayron', 'Ayron (stakan / grafin)', '[]'::jsonb,
+   'Oshni hazm qilishga yordam beruvchi salqin tabiiy ayron.',
+   'Sovuq ko‘pikli tabiiy ayron.',
+   '/images/ayron.webp', 'generated_illustration', 8000, 'fixed', '8 000 so‘m',
+   'Stakan / grafin', NULL, 5, true, false, 'Tabiiy', true, true, true, false, false, 21),
+
+  -- 22 Uy kompoti
+  ('22222222-2222-4222-8222-222222222224', '11111111-1111-4111-8111-111111111106', 'uy-kompoti', 'Uy kompoti (quruq meva / olcha)', '[]'::jsonb,
+   'Quruq mevalar va olchadan tayyorlangan uy kompoti.',
+   'Tabiiy quruq meva va olchadan qaynatilgan shirin uy kompoti.',
+   '/images/kompot.webp', 'generated_illustration', 18000, 'fixed', '18 000 so‘m',
+   '1 grafin', NULL, 5, true, false, 'Tabiiy', true, true, true, false, false, 22),
+
+  -- 23 Tabiiy sharbat
+  ('22222222-2222-4222-8222-222222222225', '11111111-1111-4111-8111-111111111106', 'tabiiy-sharbat', 'Tabiiy sharbat (1L)', '[]'::jsonb,
+   'Turli mevalardan tabiiy sharbat, 1 litrlik qadoqda.',
+   'Apelsin, olcha va olma mevalaridan 1 litrlik tabiiy sharbat.',
+   '/images/sharbat.webp', 'generated_illustration', 16000, 'fixed', '16 000 so‘m',
+   '1L', NULL, 5, true, false, NULL, true, true, true, false, false, 23),
 
   -- CANDIDATE A (Unpublished Draft)
   ('22222222-2222-4222-8222-222222222215', '11111111-1111-4111-8111-111111111102', 'sariyogda-tayyorlangan-xoroz', 'Sariyog‘da tayyorlangan xo‘roz', '[]'::jsonb,
    'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanishi kutilmoqda.',
    NULL,
-   '/images/yurt-xorozi.jpg', 'temporary_placeholder', NULL, 'on_request', 'Tasdiqlanmagan',
+   '/images/yurt-xorozi.webp', 'temporary_placeholder', NULL, 'on_request', 'Tasdiqlanmagan',
    'Aniqlanmagan', NULL, NULL, false, false, 'Qoralama', false, false, false, true, true, 15),
 
   -- CANDIDATE B (Unpublished Draft)
   ('22222222-2222-4222-8222-222222222216', '11111111-1111-4111-8222-222222222202', 'sulgun-yovvoyi-xoroz', 'Sulg‘un — yovvoyi xo‘roz', '[]'::jsonb,
    'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanishi kutilmoqda.',
    NULL,
-   '/images/yurt-xorozi.jpg', 'temporary_placeholder', NULL, 'on_request', 'Tasdiqlanmagan',
+   '/images/yurt-xorozi.webp', 'temporary_placeholder', NULL, 'on_request', 'Tasdiqlanmagan',
    'Aniqlanmagan', NULL, NULL, false, false, 'Qoralama', false, false, false, true, true, 16)
 ON CONFLICT (slug) DO NOTHING;
 
@@ -212,12 +275,12 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Gallery Assets
 INSERT INTO gallery_assets (id, title_uz, caption_uz, media_type, media_url, source_type, aspect_ratio, is_published, display_order) VALUES
-  ('55555555-5555-4555-8555-555555555501', 'Haqiqiy Xorazm zig‘ir oshi', 'Xushbo‘y zig‘ir yog‘i va dona-dona guruch uyg‘unligi', 'image', '/images/zigir-osh.jpg', 'generated_illustration', 'landscape', true, 1),
-  ('55555555-5555-4555-8555-555555555502', 'Qozon boshidagi mahorat', 'Har bir qozon alohida mehr bilan damlanadi', 'image', '/images/osh-ustasi-kazan.jpg', 'generated_illustration', 'portrait', true, 2),
-  ('55555555-5555-4555-8555-555555555503', 'Devzira palov laganda', '8 kishilik oilaviy va do‘stlar davrasi uchun', 'image', '/images/devzira-palov.jpg', 'generated_illustration', 'square', true, 3),
-  ('55555555-5555-4555-8555-555555555504', 'Katta qozonda marosim oshi', 'To‘y va ziyofatlar uchun maxsus tayyorlanish', 'image', '/images/toy-oshi-kazan.jpg', 'generated_illustration', 'landscape', true, 4),
-  ('55555555-5555-4555-8555-555555555505', 'Chust oshi qozonda', 'Vodiydan Urganch dasturxoniga', 'image', '/images/chust-oshi.jpg', 'generated_illustration', 'square', true, 5),
-  ('55555555-5555-4555-8555-555555555506', 'Mehmondo‘st dasturxon', 'Urganch Zig‘ir Oshi Markazi muhiti', 'image', '/images/dasturxon-joy.jpg', 'generated_illustration', 'landscape', true, 6)
+  ('55555555-5555-4555-8555-555555555501', 'Haqiqiy Xorazm zig‘ir oshi', 'Xushbo‘y zig‘ir yog‘i va dona-dona guruch uyg‘unligi', 'image', '/images/zigir-osh.webp', 'generated_illustration', 'landscape', true, 1),
+  ('55555555-5555-4555-8555-555555555502', 'Qozon boshidagi mahorat', 'Har bir qozon alohida mehr bilan damlanadi', 'image', '/images/osh-ustasi-kazan.webp', 'generated_illustration', 'portrait', true, 2),
+  ('55555555-5555-4555-8555-555555555503', 'Devzira palov laganda', '8 kishilik oilaviy va do‘stlar davrasi uchun', 'image', '/images/devzira-palov.webp', 'generated_illustration', 'square', true, 3),
+  ('55555555-5555-4555-8555-555555555504', 'Katta qozonda marosim oshi', 'To‘y va ziyofatlar uchun maxsus tayyorlanish', 'image', '/images/toy-oshi-kazan.webp', 'generated_illustration', 'landscape', true, 4),
+  ('55555555-5555-4555-8555-555555555505', 'Chust oshi qozonda', 'Vodiydan Urganch dasturxoniga', 'image', '/images/chust-oshi.webp', 'generated_illustration', 'square', true, 5),
+  ('55555555-5555-4555-8555-555555555506', 'Mehmondo‘st dasturxon', 'Urganch Zig‘ir Oshi Markazi muhiti', 'image', '/images/dasturxon-joy.webp', 'generated_illustration', 'landscape', true, 6)
 ON CONFLICT (id) DO NOTHING;
 
 -- Testimonials (Exact supplied dialect preserved)

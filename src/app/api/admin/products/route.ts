@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       category_id: body.category_id,
       name_uz: body.name_uz.trim(),
       short_description_uz: body.short_description_uz.trim(),
-      image_url: body.image_url?.trim() || '/images/zigir-osh.jpg',
+      image_url: body.image_url?.trim() || '/images/zigir-osh.webp',
       price_uzs: body.price_uzs && body.price_uzs > 0 ? Math.round(body.price_uzs) : null,
       price_type: body.price_type || 'fixed',
       price_display_uz: body.price_display_uz || null,

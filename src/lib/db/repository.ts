@@ -1257,7 +1257,7 @@ export async function createProductAdmin(input: {
     slug,
     input.name_uz,
     input.short_description_uz,
-    input.image_url || '/images/zigir-osh.jpg',
+    input.image_url || '/images/zigir-osh.webp',
     input.price_uzs,
     input.price_type,
     input.price_display_uz,

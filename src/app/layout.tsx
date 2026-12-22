@@ -73,7 +73,7 @@ export const metadata: Metadata = {
         alt: 'Urganch Zig‘ir Oshi Markazi rasmiy logotipi',
       },
       {
-        url: '/images/zigir-osh.jpg',
+        url: '/images/zigir-osh.webp',
         width: 1200,
         height: 800,
         alt: 'Urganch Zig‘ir Oshi Markazi — Haqiqiy Xorazm zig‘ir oshi',

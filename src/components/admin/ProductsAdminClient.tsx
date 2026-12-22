@@ -8,20 +8,20 @@ import { formatUzs } from '@/lib/format';
 type TabKey = 'products' | 'drafts' | 'categories';
 
 const PRESET_DISH_IMAGES = [
-  { label: 'Zig‘ir osh', url: '/images/zigir-osh.jpg' },
-  { label: 'Devzira palov', url: '/images/devzira-palov.jpg' },
-  { label: 'Chust oshi', url: '/images/chust-oshi.jpg' },
-  { label: 'Lazer palov', url: '/images/lazer-palov.jpg' },
-  { label: 'Suzma palov', url: '/images/suzma-palov.jpg' },
-  { label: 'Achchiq osh', url: '/images/achchiq-osh.jpg' },
-  { label: 'Toshkent oshi', url: '/images/toshkent-oshi.jpg' },
-  { label: 'To‘y oshi', url: '/images/toy-oshi.jpg' },
-  { label: 'Jizli xo‘roz', url: '/images/jizli-xoroz.jpg' },
-  { label: 'Shappik xo‘roz', url: '/images/shappik-xoroz.jpg' },
-  { label: 'Achichuk', url: '/images/achichuk.jpg' },
-  { label: 'Suzma', url: '/images/suzma.jpg' },
-  { label: 'Tuzlamalar', url: '/images/tuzlamalar.jpg' },
-  { label: 'Mavsumiy salatlar', url: '/images/mavsumiy-salatlar.jpg' },
+  { label: 'Zig‘ir osh', url: '/images/zigir-osh.webp' },
+  { label: 'Devzira palov', url: '/images/devzira-palov.webp' },
+  { label: 'Chust oshi', url: '/images/chust-oshi.webp' },
+  { label: 'Lazer palov', url: '/images/lazer-palov.webp' },
+  { label: 'Suzma palov', url: '/images/suzma-palov.webp' },
+  { label: 'Achchiq osh', url: '/images/achchiq-osh.webp' },
+  { label: 'Toshkent oshi', url: '/images/toshkent-oshi.webp' },
+  { label: 'To‘y oshi', url: '/images/toy-oshi.webp' },
+  { label: 'Jizli xo‘roz', url: '/images/jizli-xoroz.webp' },
+  { label: 'Shappik xo‘roz', url: '/images/shappik-xoroz.webp' },
+  { label: 'Achichuk', url: '/images/achichuk.webp' },
+  { label: 'Suzma', url: '/images/suzma.webp' },
+  { label: 'Tuzlamalar', url: '/images/tuzlamalar.webp' },
+  { label: 'Mavsumiy salatlar', url: '/images/mavsumiy-salatlar.webp' },
 ];
 
 async function compressImageToDataUrl(file: File): Promise<string> {
@@ -73,7 +73,7 @@ export function ProductsAdminClient({
   const [formDesc, setFormDesc] = useState('');
   const [formPrice, setFormPrice] = useState('');
   const [formUnit, setFormUnit] = useState('1 porsiya');
-  const [formImageUrl, setFormImageUrl] = useState('/images/zigir-osh.jpg');
+  const [formImageUrl, setFormImageUrl] = useState('/images/zigir-osh.webp');
   const [saving, setSaving] = useState(false);
 
   // Add category
@@ -114,7 +114,7 @@ export function ProductsAdminClient({
     setFormDesc('');
     setFormPrice('');
     setFormUnit('1 porsiya');
-    setFormImageUrl('/images/zigir-osh.jpg');
+    setFormImageUrl('/images/zigir-osh.webp');
   };
 
   const openEditModal = (p: Product) => {
@@ -125,7 +125,7 @@ export function ProductsAdminClient({
     setFormDesc(p.short_description_uz);
     setFormPrice(p.price_uzs ? String(p.price_uzs) : '');
     setFormUnit(p.measurement_unit_uz);
-    setFormImageUrl(p.image_url || '/images/zigir-osh.jpg');
+    setFormImageUrl(p.image_url || '/images/zigir-osh.webp');
   };
 
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -146,7 +146,7 @@ export function ProductsAdminClient({
     setSaving(true);
     try {
       const priceNum = formPrice ? Number(formPrice) : null;
-      const finalImg = formImageUrl.trim() || '/images/zigir-osh.jpg';
+      const finalImg = formImageUrl.trim() || '/images/zigir-osh.webp';
 
       if (modalMode === 'add') {
         const res = await fetch('/api/admin/products', {
@@ -234,7 +234,7 @@ export function ProductsAdminClient({
             {/* Thumbnail + Info */}
             <div className="flex items-center gap-3.5">
               <img
-                src={p.image_url || '/images/zigir-osh.jpg'}
+                src={p.image_url || '/images/zigir-osh.webp'}
                 alt={p.name_uz}
                 loading="eager"
                 decoding="sync"
@@ -242,7 +242,7 @@ export function ProductsAdminClient({
                   const target = e.currentTarget;
                   if (!target.dataset.fallback) {
                     target.dataset.fallback = '1';
-                    target.src = '/images/zigir-osh.jpg';
+                    target.src = '/images/zigir-osh.webp';
                   }
                 }}
                 className="h-16 w-16 shrink-0 rounded-xl border border-[#D4A017]/25 object-cover"
@@ -452,7 +452,7 @@ export function ProductsAdminClient({
               <span className="mb-2 block text-xs font-semibold text-[#D5C6B1]">Rasm</span>
               <div className="flex items-center gap-3.5">
                 <img
-                  src={formImageUrl || '/images/zigir-osh.jpg'}
+                  src={formImageUrl || '/images/zigir-osh.webp'}
                   alt="Taom rasmi"
                   className="h-20 w-24 shrink-0 rounded-xl border border-[#D4A017]/30 object-cover"
                 />

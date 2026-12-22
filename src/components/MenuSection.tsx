@@ -253,7 +253,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       className="relative aspect-[16/10] w-full overflow-hidden bg-[#19140F] text-left"
                     >
                       <img
-                        src={product.image_url || '/images/zigir-osh.jpg'}
+                        src={product.image_url || '/images/zigir-osh.webp'}
                         alt={product.name_uz}
                         loading="eager"
                         decoding="async"
@@ -261,7 +261,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                           const target = e.currentTarget;
                           if (!target.dataset.fallback) {
                             target.dataset.fallback = '1';
-                            target.src = '/images/zigir-osh.jpg';
+                            target.src = '/images/zigir-osh.webp';
                           }
                         }}
                         className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
