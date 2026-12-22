@@ -16,8 +16,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Narx 0 dan katta bölişi kerak.' }, { status: 400 });
     }
 
-    const updated = await updateProductAdmin(id, patch);
-    await writeAuditLog(admin.email, 'update_product', 'product', id, patch as Record<string, unknown>);
+    const [updated] = await Promise.all([
+      updateProductAdmin(id, patch),
+      writeAuditLog(admin.email, 'update_product', 'product', id, patch as Record<string, unknown>).catch(() => {}),
+    ]);
     return NextResponse.json({ ok: true, product: updated });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;

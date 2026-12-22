@@ -95,14 +95,25 @@ export function ProductsAdminClient({
   );
 
   const patchProduct = async (id: string, patch: Partial<Product>) => {
-    const res = await fetch(`/api/admin/products/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(patch),
-    });
-    if (res.ok) {
-      setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-      showToast('Taom maʼlumoti saqlandi.');
+    const prevProduct = products.find((p) => p.id === id);
+    if (!prevProduct) return;
+
+    // Optimistic UI update (0ms feedback on toggle/publish/edit)
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    showToast('Taom maʼlumoti saqlandi.');
+
+    try {
+      const res = await fetch(`/api/admin/products/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        throw new Error('Failed');
+      }
+    } catch {
+      setProducts((prev) => prev.map((p) => (p.id === id ? prevProduct : p)));
+      showToast('Xatolik: saqlab bölmadi, qayta urining.');
     }
   };
 
@@ -279,7 +290,7 @@ export function ProductsAdminClient({
                 role="switch"
                 aria-checked={p.is_available}
                 onClick={() => patchProduct(p.id, { is_available: !p.is_available })}
-                className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-bold transition-transform active:scale-[0.97] ${
                   p.is_available
                     ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                     : 'border-rose-500/40 bg-rose-500/15 text-rose-300'

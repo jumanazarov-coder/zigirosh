@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getAdminSession } from '@/lib/auth';
 import {
-  getAdminDashboardStats,
+  computeDashboardStatsFromOrders,
   getDatabaseStatus,
   listOrdersAdmin,
 } from '@/lib/db/repository';
@@ -22,9 +22,8 @@ export default async function AdminPage() {
   const dbStatus = getDatabaseStatus();
   const telegramConfigured = isTelegramConfigured();
 
-  const [stats, orders] = session
-    ? await Promise.all([getAdminDashboardStats(), listOrdersAdmin()])
-    : [null, []];
+  const orders = session ? await listOrdersAdmin() : [];
+  const stats = session ? computeDashboardStatsFromOrders(orders) : null;
 
   return (
     <AdminShell

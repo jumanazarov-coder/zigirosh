@@ -21,6 +21,7 @@ export function SettingsAdminClient({
     currentAdmin?.roleId || 'owner'
   );
   const [toast, setToast] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -29,25 +30,35 @@ export function SettingsAdminClient({
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        business_name: settings.business_name,
-        slogan: settings.slogan,
-        primary_phone: settings.primary_phone,
-        delivery_phone: settings.delivery_phone,
-        additional_phone_1: settings.additional_phone_1,
-        additional_phone_2: settings.additional_phone_2,
-        address_full: settings.address_full,
-        landmark: settings.landmark,
-        delivery_rules_uz: settings.delivery_rules_uz,
-        standard_prep_minutes: settings.standard_prep_minutes,
-        is_temporarily_closed: settings.is_temporarily_closed,
-      }),
-    });
-    if (res.ok) {
-      showToast('Sozlamalar muvaffaqiyatli saqlandi.');
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          business_name: settings.business_name,
+          slogan: settings.slogan,
+          primary_phone: settings.primary_phone,
+          delivery_phone: settings.delivery_phone,
+          additional_phone_1: settings.additional_phone_1,
+          additional_phone_2: settings.additional_phone_2,
+          address_full: settings.address_full,
+          landmark: settings.landmark,
+          delivery_rules_uz: settings.delivery_rules_uz,
+          standard_prep_minutes: settings.standard_prep_minutes,
+          is_temporarily_closed: settings.is_temporarily_closed,
+        }),
+      });
+      if (res.ok) {
+        showToast('Sozlamalar muvaffaqiyatli saqlandi.');
+      } else {
+        showToast('Xatolik: sozlamalar saqlanmadi.');
+      }
+    } catch {
+      showToast('Tarmoq xatoligi yuz berdi.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -129,9 +140,10 @@ export function SettingsAdminClient({
             </div>
             <button
               type="submit"
-              className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09]"
+              disabled={saving}
+              className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09] transition-transform active:scale-[0.97] disabled:opacity-60"
             >
-              Saqlaş
+              {saving ? 'Saqlanmoqda...' : 'Saqlaş'}
             </button>
           </form>
         </div>
@@ -223,9 +235,10 @@ export function SettingsAdminClient({
 
           <button
             type="submit"
-            className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09]"
+            disabled={saving}
+            className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09] transition-transform active:scale-[0.97] disabled:opacity-60"
           >
-            Saqlaş
+            {saving ? 'Saqlanmoqda...' : 'Saqlaş'}
           </button>
         </form>
       )}

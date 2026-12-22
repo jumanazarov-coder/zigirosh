@@ -21,24 +21,25 @@ export async function PATCH(
       return NextResponse.json({ error: 'Buyurtma holatini tanlang.' }, { status: 400 });
     }
 
-    const updated = await updateOrderStatusAdmin({
-      orderId: id,
-      status: body.status,
-      adminNote: body.adminNote,
-      isPaid: body.isPaid,
-      collectedAmountUzs: body.collectedAmountUzs,
-      changedBy: admin.email,
-    });
+    const [updated] = await Promise.all([
+      updateOrderStatusAdmin({
+        orderId: id,
+        status: body.status,
+        adminNote: body.adminNote,
+        isPaid: body.isPaid,
+        collectedAmountUzs: body.collectedAmountUzs,
+        changedBy: admin.email,
+      }),
+      writeAuditLog(admin.email, 'update_order_status', 'order', id, {
+        status: body.status,
+        isPaid: body.isPaid,
+        collectedAmountUzs: body.collectedAmountUzs,
+      }).catch(() => {}),
+    ]);
 
     if (!updated) {
       return NextResponse.json({ error: 'Buyurtma topilmadi.' }, { status: 404 });
     }
-
-    await writeAuditLog(admin.email, 'update_order_status', 'order', id, {
-      status: body.status,
-      isPaid: body.isPaid,
-      collectedAmountUzs: body.collectedAmountUzs,
-    });
 
     return NextResponse.json({ ok: true, order: updated });
   } catch (err) {

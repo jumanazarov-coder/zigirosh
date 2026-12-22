@@ -153,6 +153,52 @@ function mapBusinessSettings(row: Record<string, unknown>): BusinessSettings {
   };
 }
 
+export async function getAdminSettingsData(): Promise<{
+  settings: BusinessSettings;
+  deliveryZones: DeliveryZone[];
+}> {
+  try {
+    if (isSupabaseConfigured()) {
+      const sb = getSupabaseAdminClient();
+      const [{ data: settingsRow }, { data: zoneRows }] = await Promise.all([
+        sb.from('business_settings').select('*').eq('id', 1).single(),
+        sb.from('delivery_zones').select('*').eq('is_active', true).order('display_order'),
+      ]);
+      return {
+        settings: mapBusinessSettings(settingsRow as Record<string, unknown>),
+        deliveryZones: (zoneRows || []) as DeliveryZone[],
+      };
+    }
+    const db = tryGetSqliteDb();
+    if (!db) {
+      return {
+        settings: FALLBACK_PUBLIC_DATA.settings,
+        deliveryZones: FALLBACK_PUBLIC_DATA.deliveryZones,
+      };
+    }
+    const settingsRow = db.prepare('SELECT * FROM business_settings WHERE id = 1').get() as Record<string, unknown>;
+    const zoneRows = db.prepare('SELECT * FROM delivery_zones WHERE is_active = 1 ORDER BY display_order').all() as Array<Record<string, unknown>>;
+    return {
+      settings: mapBusinessSettings(settingsRow),
+      deliveryZones: zoneRows.map((z) => ({
+        id: String(z.id),
+        name_uz: String(z.name_uz),
+        estimated_minutes: z.estimated_minutes !== null ? Number(z.estimated_minutes) : null,
+        fee_uzs: z.fee_uzs !== null ? Number(z.fee_uzs) : null,
+        fee_note_uz: String(z.fee_note_uz),
+        is_active: Boolean(z.is_active),
+        display_order: Number(z.display_order),
+      })),
+    };
+  } catch (err) {
+    console.error('getAdminSettingsData fallback:', err);
+    return {
+      settings: FALLBACK_PUBLIC_DATA.settings,
+      deliveryZones: FALLBACK_PUBLIC_DATA.deliveryZones,
+    };
+  }
+}
+
 export interface PublicSiteData {
   settings: BusinessSettings;
   hours: BusinessHours[];
@@ -1053,8 +1099,7 @@ export async function updateOrderStatusAdmin(params: {
   return mapOrderRow(updated, items);
 }
 
-export async function getAdminDashboardStats() {
-  const orders = await listOrdersAdmin();
+export function computeDashboardStatsFromOrders(orders: Order[]) {
   const now = new Date();
   const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(now);
   const weekAgo = new Date(now.getTime() - 7 * 86400000);
@@ -1128,6 +1173,11 @@ export async function getAdminDashboardStats() {
     topProducts,
     totalOrdersCount: orders.length,
   };
+}
+
+export async function getAdminDashboardStats() {
+  const orders = await listOrdersAdmin();
+  return computeDashboardStatsFromOrders(orders);
 }
 
 export async function listAllProductsAdmin(): Promise<Product[]> {

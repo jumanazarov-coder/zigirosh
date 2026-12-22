@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getAdminSession } from '@/lib/auth';
-import { getDatabaseStatus, getPublicSiteData } from '@/lib/db/repository';
+import { getAdminSettingsData, getDatabaseStatus } from '@/lib/db/repository';
 import { isTelegramConfigured } from '@/lib/telegram';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { SettingsAdminClient } from '@/components/admin/SettingsAdminClient';
@@ -17,7 +17,7 @@ export default async function AdminSettingsPage() {
   const session = await getAdminSession();
   const dbStatus = getDatabaseStatus();
   const telegramConfigured = isTelegramConfigured();
-  const siteData = await getPublicSiteData();
+  const settingsData = session ? await getAdminSettingsData() : null;
 
   const currentAdmin = session
     ? { email: session.email, fullName: session.fullName, roleId: session.roleId }
@@ -30,11 +30,13 @@ export default async function AdminSettingsPage() {
       telegramConfigured={session ? telegramConfigured : undefined}
       title="Sozlamalar"
     >
-      <SettingsAdminClient
-        initialSettings={siteData.settings}
-        deliveryZones={siteData.deliveryZones}
-        currentAdmin={currentAdmin}
-      />
+      {settingsData && (
+        <SettingsAdminClient
+          initialSettings={settingsData.settings}
+          deliveryZones={settingsData.deliveryZones}
+          currentAdmin={currentAdmin}
+        />
+      )}
     </AdminShell>
   );
 }

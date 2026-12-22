@@ -44,39 +44,61 @@ export function OrdersAdminClient({
     status: OrderStatus,
     subtotalUzs: number
   ) => {
+    const prevOrder = orders.find((o) => o.id === orderId);
+    if (!prevOrder || prevOrder.status === status) return;
+
     const isPaid = status === 'completed' ? true : undefined;
     const collectedAmountUzs = status === 'completed' ? subtotalUzs : undefined;
-    const res = await fetch(`/api/admin/orders/${orderId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, isPaid, collectedAmountUzs }),
-    });
-    if (res.ok) {
-      setOrders((prev) =>
-        prev.map((o) =>
-          o.id === orderId
-            ? {
-                ...o,
-                status,
-                is_paid: isPaid ?? o.is_paid,
-                collected_amount_uzs: collectedAmountUzs ?? o.collected_amount_uzs,
-              }
-            : o
-        )
-      );
-      showToast('Buyurtma holati yangilandi.');
+
+    // Optimistic UI update (0ms feedback)
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === orderId
+          ? {
+              ...o,
+              status,
+              is_paid: isPaid ?? o.is_paid,
+              collected_amount_uzs: collectedAmountUzs ?? o.collected_amount_uzs,
+            }
+          : o
+      )
+    );
+    showToast('Buyurtma holati yangilandi.');
+
+    try {
+      const res = await fetch(`/api/admin/orders/${orderId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, isPaid, collectedAmountUzs }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed');
+      }
+    } catch {
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? prevOrder : o)));
+      showToast('Xatolik: holat saqlanmadi, qayta urining.');
     }
   };
 
   const handleCeremonyStatus = async (id: string, status: CeremonyInquiry['status']) => {
-    const res = await fetch('/api/admin/ceremonies', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status }),
-    });
-    if (res.ok) {
-      setCeremonies((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
-      showToast('Marosim sörovi holati yangilandi.');
+    const prevCer = ceremonies.find((c) => c.id === id);
+    if (!prevCer || prevCer.status === status) return;
+
+    setCeremonies((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+    showToast('Marosim sörovi holati yangilandi.');
+
+    try {
+      const res = await fetch('/api/admin/ceremonies', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed');
+      }
+    } catch {
+      setCeremonies((prev) => prev.map((c) => (c.id === id ? prevCer : c)));
+      showToast('Xatolik: holat saqlanmadi.');
     }
   };
 
@@ -215,7 +237,7 @@ export function OrdersAdminClient({
                         key={btn.status}
                         type="button"
                         onClick={() => handleOrderStatus(o.id, btn.status, o.subtotal_uzs)}
-                        className={`min-h-[44px] rounded-full border px-4 py-1.5 text-xs font-bold transition-colors ${
+                        className={`min-h-[44px] rounded-full border px-4 py-1.5 text-xs font-bold transition-transform active:scale-[0.97] ${
                           o.status === btn.status
                             ? 'border-[#D4A017] bg-[#D4A017] text-[#0B0A09]'
                             : 'border-[#D4A017]/25 bg-[#0B0A09] text-[#D5C6B1] hover:border-[#D4A017] hover:text-[#FAF6F0]'

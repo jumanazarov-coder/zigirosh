@@ -20,8 +20,10 @@ export async function PATCH(req: NextRequest) {
   try {
     const admin = await requireAdmin(['owner']);
     const patch = (await req.json()) as Partial<BusinessSettings>;
-    await updateBusinessSettingsAdmin(patch);
-    await writeAuditLog(admin.email, 'update_business_settings', 'business_settings', '1');
+    await Promise.all([
+      updateBusinessSettingsAdmin(patch),
+      writeAuditLog(admin.email, 'update_business_settings', 'business_settings', '1').catch(() => {}),
+    ]);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;

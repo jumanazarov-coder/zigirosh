@@ -24,8 +24,10 @@ export async function PATCH(req: NextRequest) {
       status: CeremonyInquiry['status'];
       admin_note?: string;
     };
-    await updateCeremonyAdmin(body.id, body.status, body.admin_note);
-    await writeAuditLog(admin.email, 'update_ceremony_inquiry', 'ceremony_inquiry', body.id, { status: body.status });
+    await Promise.all([
+      updateCeremonyAdmin(body.id, body.status, body.admin_note),
+      writeAuditLog(admin.email, 'update_ceremony_inquiry', 'ceremony_inquiry', body.id, { status: body.status }).catch(() => {}),
+    ]);
     return NextResponse.json({ ok: true });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;

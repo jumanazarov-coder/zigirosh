@@ -62,6 +62,11 @@ export function AdminShell({
   const [loginLoading, setLoginLoading] = useState(false);
 
   useEffect(() => {
+    setPendingPath(null);
+    setMobileNavOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem('zigir_admin_login');
       if (saved) setLoginEmail(saved);
@@ -266,7 +271,10 @@ export function AdminShell({
                 }`}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {pendingPath === item.href && pendingPath !== pathname && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" aria-hidden="true" />
+                )}
               </Link>
             );
           })}
