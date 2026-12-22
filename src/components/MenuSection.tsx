@@ -32,7 +32,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
   const [modalQty, setModalQty] = useState(1);
 
   // Family serving calculator state (1 kg = 8 kishilik for Devzira, Chust, Lazer)
-  const [guestCount, setGuestCount] = useState<number>(8);
+  const [guestCountInput, setGuestCountInput] = useState<string>('8');
 
   const signatureZigir = useMemo(
     () => products.find((p) => p.slug === 'zigir-osh') || products[0],
@@ -118,7 +118,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
     }
   };
 
-  const exactKgNeeded = guestCount > 0 ? guestCount / 8 : 1;
+  const guestCount = Number.parseInt(guestCountInput, 10) || 0;
+  const exactKgNeeded = guestCount > 0 ? guestCount / 8 : 0;
   const isExactWholeKg = Number.isInteger(exactKgNeeded) && exactKgNeeded >= 1;
 
   return (
@@ -443,12 +444,16 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   </label>
                   <input
                     id="guest-count-input"
-                    type="number"
-                    min={1}
-                    max={200}
-                    value={guestCount}
-                    onChange={(e) => setGuestCount(Math.max(1, Number(e.target.value) || 1))}
-                    className="h-11 w-24 rounded-xl border border-[#8C642F]/60 bg-[#19140F] px-3 text-center text-base font-bold text-[#F4C76B] focus:border-[#D9A441] focus:outline-none"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    placeholder="8"
+                    value={guestCountInput}
+                    onChange={(e) => {
+                      const digitsOnly = e.target.value.replace(/\D/g, '');
+                      setGuestCountInput(digitsOnly);
+                    }}
+                    className="h-11 w-28 rounded-xl border border-[#8C642F]/60 bg-[#19140F] px-3 text-center text-base font-bold text-[#F4C76B] placeholder:text-[#D5C6B1]/40 focus:border-[#D9A441] focus:outline-none"
                   />
                   <span className="text-sm text-[#D5C6B1]">kişi</span>
                 </div>
@@ -457,10 +462,12 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   <p className="text-sm text-[#FFF8ED]">
                     Taxminiy kerakli miqdor:{' '}
                     <span className="font-bold text-[#F4C76B]">
-                      {exactKgNeeded.toFixed(exactKgNeeded % 1 === 0 ? 0 : 1)} kg
+                      {guestCount > 0
+                        ? `${exactKgNeeded.toFixed(exactKgNeeded % 1 === 0 ? 0 : 1)} kg`
+                        : '—'}
                     </span>
                   </p>
-                  {!isExactWholeKg && (
+                  {guestCount > 0 && !isExactWholeKg && (
                     <p className="mt-1.5 text-xs text-[#D5C6B1]">
                       Onlayn buyurtmada faqat 1 kg (8 kişilik) variant narxi tasdiqlangan. Aniq miqdor
                       va narxni kelişiş uçun qönğiroq qiling.
