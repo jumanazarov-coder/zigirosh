@@ -20,7 +20,8 @@ import type {
   Testimonial,
 } from '@/types/database';
 import { formatUzs } from '@/lib/format';
-import { getSqliteDb } from './sqlite';
+import { getSqliteDb, tryGetSqliteDb } from './sqlite';
+import { FALLBACK_PUBLIC_DATA, memoryCeremoniesStore, memoryOrdersStore } from './memory-fallback';
 import { getSupabaseAdminClient, isSupabaseConfigured } from './supabase';
 
 export function getDatabaseStatus() {
@@ -165,81 +166,85 @@ export interface PublicSiteData {
 }
 
 export async function getPublicSiteData(): Promise<PublicSiteData> {
-  if (isSupabaseConfigured()) {
-    const sb = getSupabaseAdminClient();
-    const [
-      { data: settingsRow },
-      { data: hoursRows },
-      { data: exceptionRows },
-      { data: categoryRows },
-      { data: productRows },
-      { data: variantRows },
-      { data: galleryRows },
-      { data: testimonialRows },
-      { data: faqRows },
-      { data: zoneRows },
-    ] = await Promise.all([
-      sb.from('business_settings').select('*').eq('id', 1).single(),
-      sb.from('business_hours').select('*').order('day_of_week'),
-      sb.from('business_exceptions').select('*').order('exception_date'),
-      sb.from('categories').select('*').eq('is_active', true).order('display_order'),
-      sb.from('products').select('*').eq('is_published', true).eq('is_draft', false).order('display_order'),
-      sb.from('product_variants').select('*').order('display_order'),
-      sb.from('gallery_assets').select('*').eq('is_published', true).order('display_order'),
-      sb.from('testimonials').select('*').eq('is_approved', true).order('display_order'),
-      sb.from('faq_items').select('*').eq('is_published', true).order('display_order'),
-      sb.from('delivery_zones').select('*').eq('is_active', true).order('display_order'),
-    ]);
+  try {
+    if (isSupabaseConfigured()) {
+      const sb = getSupabaseAdminClient();
+      const [
+        { data: settingsRow },
+        { data: hoursRows },
+        { data: exceptionRows },
+        { data: categoryRows },
+        { data: productRows },
+        { data: variantRows },
+        { data: galleryRows },
+        { data: testimonialRows },
+        { data: faqRows },
+        { data: zoneRows },
+      ] = await Promise.all([
+        sb.from('business_settings').select('*').eq('id', 1).single(),
+        sb.from('business_hours').select('*').order('day_of_week'),
+        sb.from('business_exceptions').select('*').order('exception_date'),
+        sb.from('categories').select('*').eq('is_active', true).order('display_order'),
+        sb.from('products').select('*').eq('is_published', true).eq('is_draft', false).order('display_order'),
+        sb.from('product_variants').select('*').order('display_order'),
+        sb.from('gallery_assets').select('*').eq('is_published', true).order('display_order'),
+        sb.from('testimonials').select('*').eq('is_approved', true).order('display_order'),
+        sb.from('faq_items').select('*').eq('is_published', true).order('display_order'),
+        sb.from('delivery_zones').select('*').eq('is_active', true).order('display_order'),
+      ]);
 
-    const catMap = new Map<string, Category>();
-    (categoryRows || []).forEach((c: Record<string, unknown>) => {
-      catMap.set(String(c.id), c as unknown as Category);
-    });
+      const catMap = new Map<string, Category>();
+      (categoryRows || []).forEach((c: Record<string, unknown>) => {
+        catMap.set(String(c.id), c as unknown as Category);
+      });
 
-    const variantsByProduct = new Map<string, ProductVariant[]>();
-    (variantRows || []).forEach((v: Record<string, unknown>) => {
-      const mapped = mapVariantRow(v);
-      const list = variantsByProduct.get(mapped.product_id) || [];
-      list.push(mapped);
-      variantsByProduct.set(mapped.product_id, list);
-    });
+      const variantsByProduct = new Map<string, ProductVariant[]>();
+      (variantRows || []).forEach((v: Record<string, unknown>) => {
+        const mapped = mapVariantRow(v);
+        const list = variantsByProduct.get(mapped.product_id) || [];
+        list.push(mapped);
+        variantsByProduct.set(mapped.product_id, list);
+      });
 
-    const now = Date.now();
-    const products = (productRows || []).map((p: Record<string, unknown>) => {
-      const prod = mapProductRow(
-        p,
-        variantsByProduct.get(String(p.id)) || [],
-        catMap.get(String(p.category_id))?.name_uz
-      );
-      if (prod.promo_badge_expires_at && new Date(prod.promo_badge_expires_at).getTime() < now) {
-        prod.promo_badge_uz = null;
-      }
-      return prod;
-    });
+      const now = Date.now();
+      const products = (productRows || []).map((p: Record<string, unknown>) => {
+        const prod = mapProductRow(
+          p,
+          variantsByProduct.get(String(p.id)) || [],
+          catMap.get(String(p.category_id))?.name_uz
+        );
+        if (prod.promo_badge_expires_at && new Date(prod.promo_badge_expires_at).getTime() < now) {
+          prod.promo_badge_uz = null;
+        }
+        return prod;
+      });
 
-    const nonEmptyCategoryIds = new Set(products.map((p) => p.category_id));
-    const categories = (categoryRows || [])
-      .map((c: Record<string, unknown>) => c as unknown as Category)
-      .filter((c) => nonEmptyCategoryIds.has(c.id));
+      const nonEmptyCategoryIds = new Set(products.map((p) => p.category_id));
+      const categories = (categoryRows || [])
+        .map((c: Record<string, unknown>) => c as unknown as Category)
+        .filter((c) => nonEmptyCategoryIds.has(c.id));
 
-    const settings = mapBusinessSettings(settingsRow as Record<string, unknown>);
-    const faq = syncFaqWithProducts(faqRows as FaqItem[], products, settings);
+      const settings = mapBusinessSettings(settingsRow as Record<string, unknown>);
+      const faq = syncFaqWithProducts(faqRows as FaqItem[], products, settings);
 
-    return {
-      settings,
-      hours: (hoursRows || []) as BusinessHours[],
-      exceptions: (exceptionRows || []) as BusinessException[],
-      categories,
-      products,
-      gallery: (galleryRows || []) as GalleryAsset[],
-      testimonials: (testimonialRows || []) as Testimonial[],
-      faq,
-      deliveryZones: (zoneRows || []) as DeliveryZone[],
-    };
-  }
+      return {
+        settings,
+        hours: (hoursRows || []) as BusinessHours[],
+        exceptions: (exceptionRows || []) as BusinessException[],
+        categories,
+        products,
+        gallery: (galleryRows || []) as GalleryAsset[],
+        testimonials: (testimonialRows || []) as Testimonial[],
+        faq,
+        deliveryZones: (zoneRows || []) as DeliveryZone[],
+      };
+    }
 
-  // SQLite Local Preview Mode
-  const db = getSqliteDb();
+    // SQLite Local / Serverless /tmp Mode
+    const db = tryGetSqliteDb();
+    if (!db) {
+      return FALLBACK_PUBLIC_DATA;
+    }
   const settingsRow = db.prepare('SELECT * FROM business_settings WHERE id = 1').get() as Record<string, unknown>;
   const hoursRows = db.prepare('SELECT * FROM business_hours ORDER BY day_of_week').all() as Array<Record<string, unknown>>;
   const exceptionRows = db.prepare('SELECT * FROM business_exceptions ORDER BY exception_date').all() as Array<Record<string, unknown>>;
@@ -351,6 +356,10 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       display_order: Number(z.display_order),
     })),
   };
+  } catch (err) {
+    console.error('getPublicSiteData fallback:', err);
+    return FALLBACK_PUBLIC_DATA;
+  }
 }
 
 function syncFaqWithProducts(faqs: FaqItem[], products: Product[], settings: BusinessSettings): FaqItem[] {
@@ -553,8 +562,47 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
     };
   }
 
-  // SQLite atomic transaction
-  const db = getSqliteDb();
+  // SQLite atomic transaction (with in-memory serverless fallback if SQLite unavailable)
+  const db = tryGetSqliteDb();
+  if (!db) {
+    const fallbackOrder: Order = {
+      id: orderId,
+      order_ref: orderRef,
+      tracking_token: trackingToken,
+      idempotency_key: input.idempotencyKey || null,
+      customer_name: input.customerName.trim(),
+      customer_phone: input.customerPhone.trim(),
+      delivery_method: input.deliveryMethod,
+      delivery_address: input.deliveryMethod === 'delivery' ? (input.deliveryAddress?.trim() || null) : null,
+      landmark: input.landmark?.trim() || null,
+      requested_time_type: input.requestedTimeType,
+      requested_time_value: input.requestedTimeValue?.trim() || null,
+      customer_note: input.customerNote?.trim() || null,
+      admin_note: null,
+      subtotal_uzs: subtotalUzs,
+      delivery_fee_uzs: 0,
+      collected_amount_uzs: 0,
+      is_paid: false,
+      payment_method: 'operator_confirmation',
+      status: 'new',
+      created_at: nowIso,
+      updated_at: nowIso,
+      items: resolvedItems.map((it) => ({
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        product_id: it.productId,
+        variant_id: it.variantId,
+        product_name_snapshot: it.productNameSnapshot,
+        variant_label_snapshot: it.variantLabelSnapshot,
+        unit_snapshot: it.unitSnapshot,
+        unit_price_uzs_snapshot: it.unitPriceUzsSnapshot,
+        quantity: it.quantity,
+        line_total_uzs: it.lineTotalUzs,
+      })),
+    };
+    memoryOrdersStore.unshift(fallbackOrder);
+    return { order: fallbackOrder, isDuplicate: false };
+  }
   db.exec('BEGIN IMMEDIATE');
   try {
     db.prepare(`
@@ -669,7 +717,10 @@ async function findOrderByIdempotencyKey(key: string): Promise<Order | null> {
     const { data: items } = await sb.from('order_items').select('*').eq('order_id', data.id);
     return { ...(data as Order), items: (items || []) as OrderItem[] };
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) {
+    return memoryOrdersStore.find((o) => o.idempotency_key === key) || null;
+  }
   const row = db.prepare('SELECT * FROM orders WHERE idempotency_key = ?').get(key) as Record<string, unknown> | undefined;
   if (!row) return null;
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(String(row.id)) as unknown as OrderItem[];
@@ -743,7 +794,11 @@ export async function getOrderTrackingByToken(token: string): Promise<SanitizedO
     return sanitizeTracking(order as Order, (items || []) as OrderItem[], (history || []) as OrderStatusHistoryItem[]);
   }
 
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) {
+    const memOrder = memoryOrdersStore.find((o) => o.tracking_token === token);
+    return memOrder ? sanitizeTracking(memOrder, memOrder.items || [], memOrder.history || []) : null;
+  }
   const row = db.prepare('SELECT * FROM orders WHERE tracking_token = ?').get(token) as Record<string, unknown> | undefined;
   if (!row) return null;
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(String(row.id)) as unknown as OrderItem[];
@@ -814,13 +869,8 @@ export async function createCeremonyInquiry(input: {
     return data as CeremonyInquiry;
   }
 
-  const db = getSqliteDb();
-  db.prepare(`
-    INSERT INTO ceremony_inquiries (id, customer_name, customer_phone, event_date, guest_count, note, status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?)
-  `).run(id, input.customerName.trim(), input.customerPhone.trim(), input.eventDate.trim(), input.guestCount, input.note?.trim() || null, nowIso, nowIso);
-
-  return {
+  const db = tryGetSqliteDb();
+  const inquiry: CeremonyInquiry = {
     id,
     customer_name: input.customerName.trim(),
     customer_phone: input.customerPhone.trim(),
@@ -832,6 +882,16 @@ export async function createCeremonyInquiry(input: {
     created_at: nowIso,
     updated_at: nowIso,
   };
+  if (!db) {
+    memoryCeremoniesStore.unshift(inquiry);
+    return inquiry;
+  }
+  db.prepare(`
+    INSERT INTO ceremony_inquiries (id, customer_name, customer_phone, event_date, guest_count, note, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, 'new', ?, ?)
+  `).run(id, inquiry.customer_name, inquiry.customer_phone, inquiry.event_date, inquiry.guest_count, inquiry.note, nowIso, nowIso);
+
+  return inquiry;
 }
 
 // ============================================================================
@@ -844,7 +904,8 @@ export async function getAdminProfileByEmail(email: string): Promise<(AdminProfi
     const { data } = await sb.from('admin_profiles').select('*').eq('email', email.toLowerCase()).maybeSingle();
     return (data as AdminProfile) || null;
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return null;
   const row = db.prepare('SELECT * FROM admin_profiles WHERE lower(email) = lower(?)').get(email) as Record<string, unknown> | undefined;
   if (!row) return null;
   return {
@@ -873,7 +934,8 @@ export async function upsertAdminProfileLocal(email: string, fullName: string, r
     );
     return;
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return;
   const existing = db.prepare('SELECT id FROM admin_profiles WHERE lower(email) = lower(?)').get(email) as { id: string } | undefined;
   if (existing) {
     db.prepare('UPDATE admin_profiles SET full_name = ?, role_id = ?, password_hash = ?, is_active = 1, updated_at = datetime("now") WHERE id = ?')
@@ -900,7 +962,8 @@ export async function listOrdersAdmin(): Promise<Order[]> {
     return (orders || []).map((o: Order) => ({ ...o, items: itemMap.get(o.id) || [] }));
   }
 
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return memoryOrdersStore;
   const rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200').all() as Array<Record<string, unknown>>;
   const itemRows = db.prepare('SELECT * FROM order_items').all() as unknown as OrderItem[];
   const itemMap = new Map<string, OrderItem[]>();
@@ -1072,7 +1135,8 @@ export async function listAllProductsAdmin(): Promise<Product[]> {
     );
   }
 
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return FALLBACK_PUBLIC_DATA.products;
   const prods = db.prepare('SELECT * FROM products ORDER BY display_order').all() as Array<Record<string, unknown>>;
   const vars = db.prepare('SELECT * FROM product_variants ORDER BY display_order').all() as Array<Record<string, unknown>>;
   const cats = db.prepare('SELECT * FROM categories').all() as Array<Record<string, unknown>>;
@@ -1212,7 +1276,8 @@ export async function listCeremoniesAdmin(): Promise<CeremonyInquiry[]> {
     const { data } = await sb.from('ceremony_inquiries').select('*').order('created_at', { ascending: false });
     return (data || []) as CeremonyInquiry[];
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return memoryCeremoniesStore;
   return db.prepare('SELECT * FROM ceremony_inquiries ORDER BY created_at DESC').all() as unknown as CeremonyInquiry[];
 }
 
@@ -1288,7 +1353,8 @@ export async function listCategoriesAdmin(): Promise<Category[]> {
     const { data } = await sb.from('categories').select('*').order('display_order');
     return (data || []) as Category[];
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return FALLBACK_PUBLIC_DATA.categories;
   const rows = db.prepare('SELECT * FROM categories ORDER BY display_order').all() as Array<Record<string, unknown>>;
   return rows.map((c) => ({
     id: String(c.id),
@@ -1404,7 +1470,8 @@ export async function writeAuditLog(adminEmail: string, action: string, entityTy
     });
     return;
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return;
   db.prepare('INSERT INTO admin_audit_logs (id, admin_email, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)')
     .run(crypto.randomUUID(), adminEmail, action, entityType, entityId || null, details ? JSON.stringify(details) : null);
 }
@@ -1443,7 +1510,8 @@ export async function updateNotificationJobStatus(referenceId: string, status: '
       .eq('reference_id', referenceId);
     return;
   }
-  const db = getSqliteDb();
+  const db = tryGetSqliteDb();
+  if (!db) return;
   db.prepare('UPDATE notification_jobs SET status = ?, attempts = attempts + 1, last_error = ?, telegram_message_id = ?, updated_at = ? WHERE reference_id = ?')
     .run(status, errorMsg || null, messageId || null, nowIso, referenceId);
 }

@@ -1,23 +1,61 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 
-let dbInstance: DatabaseSync | null = null;
+let dbInstance: DatabaseSyncType | null = null;
 let initialized = false;
+let sqliteUnavailable = false;
 
-function getDbPath(): string {
-  const dir = path.join(process.cwd(), '.data');
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-  return path.join(dir, 'zigir-preview.db');
+function isServerlessEnv(): boolean {
+  return Boolean(
+    process.env.NETLIFY === 'true' ||
+      process.env.VERCEL === '1' ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME
+  );
 }
 
-export function getSqliteDb(): DatabaseSync {
+function getDbPath(): string {
+  if (isServerlessEnv()) {
+    return path.join('/tmp', 'zigir-preview.db');
+  }
+  const dir = path.join(process.cwd(), '.data');
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.accessSync(dir, fs.constants.W_OK);
+    return path.join(dir, 'zigir-preview.db');
+  } catch {
+    const tmpDir = os.tmpdir() || '/tmp';
+    return path.join(tmpDir, 'zigir-preview.db');
+  }
+}
+
+export function getSqliteDb(): DatabaseSyncType {
+  if (sqliteUnavailable) {
+    throw new Error('SQLite runtime unavailable in this environment');
+  }
   if (!dbInstance) {
-    dbInstance = new DatabaseSync(getDbPath());
-    dbInstance.exec('PRAGMA foreign_keys = ON;');
-    dbInstance.exec('PRAGMA journal_mode = WAL;');
+    try {
+      // Dynamic require prevents top-level module crash if node:sqlite is absent in serverless
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
+      try {
+        dbInstance = new DatabaseSync(getDbPath());
+      } catch {
+        dbInstance = new DatabaseSync(':memory:');
+      }
+      dbInstance.exec('PRAGMA foreign_keys = ON;');
+      try {
+        dbInstance.exec('PRAGMA journal_mode = WAL;');
+      } catch {
+        // :memory: or read-only WAL fallback
+      }
+    } catch (err) {
+      sqliteUnavailable = true;
+      throw err;
+    }
   }
   if (!initialized) {
     initSqliteSchemaAndSeed(dbInstance);
@@ -26,7 +64,15 @@ export function getSqliteDb(): DatabaseSync {
   return dbInstance;
 }
 
-function initSqliteSchemaAndSeed(db: DatabaseSync) {
+export function tryGetSqliteDb(): DatabaseSyncType | null {
+  try {
+    return getSqliteDb();
+  } catch {
+    return null;
+  }
+}
+
+function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS admin_roles (
       id TEXT PRIMARY KEY,
@@ -332,7 +378,7 @@ function initSqliteSchemaAndSeed(db: DatabaseSync) {
   seedSqliteData(db);
 }
 
-function seedSqliteData(db: DatabaseSync) {
+function seedSqliteData(db: DatabaseSyncType) {
   const existing = db.prepare('SELECT id FROM business_settings WHERE id = 1').get();
   if (existing) return;
 
