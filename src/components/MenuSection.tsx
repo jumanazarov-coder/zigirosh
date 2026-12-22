@@ -257,6 +257,13 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                         alt={product.name_uz}
                         loading="eager"
                         decoding="async"
+                        onError={(e) => {
+                          const target = e.currentTarget;
+                          if (!target.dataset.fallback) {
+                            target.dataset.fallback = '1';
+                            target.src = '/images/zigir-osh.jpg';
+                          }
+                        }}
                         className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0C0B09]/65 via-transparent to-transparent" />

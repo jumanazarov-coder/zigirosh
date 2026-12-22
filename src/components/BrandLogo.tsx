@@ -65,9 +65,17 @@ export function BrandLogo({
         className="h-10 w-10 shrink-0 rounded-full object-contain drop-shadow-[0_2px_10px_rgba(212,160,23,0.28)] sm:h-11 sm:w-11 md:h-12 md:w-12"
       />
       {!compact && (
-        <span className="truncate font-editorial text-sm font-bold tracking-wide text-[#FAF6F0] sm:text-base lg:text-xl">
-          Urganch Zig‘ir Oshi Markazi
-        </span>
+        <div className="min-w-0 leading-tight">
+          <span className="block truncate font-editorial text-base font-bold tracking-wide text-[#FAF6F0] sm:hidden">
+            Zig‘ir Oshi
+          </span>
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4A017] sm:hidden">
+            Urganch
+          </span>
+          <span className="hidden truncate font-editorial text-base font-bold tracking-wide text-[#FAF6F0] sm:block lg:text-xl">
+            Urganch Zig‘ir Oshi Markazi
+          </span>
+        </div>
       )}
     </div>
   );
