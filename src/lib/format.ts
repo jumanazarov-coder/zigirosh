@@ -22,6 +22,30 @@ export function normalizeUzbekPhone(input: string): string | null {
   return null;
 }
 
+export function formatUzbekPhoneInput(raw: string): string {
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/\D/g, '');
+
+  let local = '';
+  if (trimmed.startsWith('+998') || (trimmed.startsWith('+') && digits.startsWith('998'))) {
+    local = digits.slice(3, 12);
+  } else if (digits.length >= 10 && digits.startsWith('998')) {
+    local = digits.slice(3, 12);
+  } else if (digits === '998' && trimmed.includes('998')) {
+    // Handle backspacing the trailing space of "+998 " -> "+998"
+    local = trimmed.startsWith('+') ? '' : digits;
+  } else {
+    local = digits.slice(0, 9);
+  }
+
+  let formatted = '+998 ';
+  if (local.length > 0) formatted += local.slice(0, 2);
+  if (local.length > 2) formatted += ` ${local.slice(2, 5)}`;
+  if (local.length > 5) formatted += ` ${local.slice(5, 7)}`;
+  if (local.length > 7) formatted += ` ${local.slice(7, 9)}`;
+  return formatted;
+}
+
 export function formatUzbekPhoneDisplay(normalized: string): string {
   const digits = normalized.replace(/\D/g, '');
   if (digits.length === 12 && digits.startsWith('998')) {
@@ -29,7 +53,7 @@ export function formatUzbekPhoneDisplay(normalized: string): string {
     const p2 = digits.slice(5, 8);
     const p3 = digits.slice(8, 10);
     const p4 = digits.slice(10, 12);
-    return `+998 (${p1}) ${p2}-${p3}-${p4}`;
+    return `+998 ${p1} ${p2} ${p3} ${p4}`;
   }
   return normalized;
 }

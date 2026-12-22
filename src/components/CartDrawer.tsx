@@ -15,7 +15,12 @@ import {
   X,
 } from 'lucide-react';
 import type { BusinessSettings } from '@/types/database';
-import { formatPhoneHref, formatUzs } from '@/lib/format';
+import {
+  formatPhoneHref,
+  formatUzbekPhoneInput,
+  formatUzs,
+  normalizeUzbekPhone,
+} from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 import { useCart } from './CartContext';
 
@@ -58,10 +63,16 @@ export function CartDrawer({ settings }: CartDrawerProps) {
 
   if (!isOpen) return null;
 
+  const isPhoneValid = Boolean(normalizeUzbekPhone(customerPhone));
+
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setErrorMsg(null);
+    if (!normalizeUzbekPhone(customerPhone)) {
+      setErrorMsg('Telefon raqamingizni töliq kiriting (+998 XX XXX XX XX).');
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -334,17 +345,38 @@ export function CartDrawer({ settings }: CartDrawerProps) {
               </div>
 
               <div>
-                <label htmlFor="chk-phone" className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                  2. Telefon raqamingiz *
-                </label>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label htmlFor="chk-phone" className="block text-xs font-semibold text-[#D5C6B1]">
+                    2. Telefon raqamingiz *
+                  </label>
+                  {isPhoneValid && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Raqam tasdiqlandi
+                    </span>
+                  )}
+                </div>
                 <input
                   id="chk-phone"
                   type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={17}
                   required
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="+998 97 513-01-48"
-                  className="min-h-[44px] w-full rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-4 text-sm text-[#FAF6F0] focus:border-[#D4A017] focus:outline-none"
+                  onChange={(e) => {
+                    const next = formatUzbekPhoneInput(e.target.value);
+                    setCustomerPhone(next);
+                    if (errorMsg && normalizeUzbekPhone(next)) {
+                      setErrorMsg(null);
+                    }
+                  }}
+                  placeholder="+998 99 888 66 55"
+                  className={`min-h-[44px] w-full rounded-xl border bg-[#0B0A09] px-4 text-sm tracking-wide text-[#FAF6F0] focus:outline-none ${
+                    isPhoneValid
+                      ? 'border-emerald-500/60 focus:border-emerald-400'
+                      : 'border-[#D4A017]/30 focus:border-[#D4A017]'
+                  }`}
                 />
               </div>
 

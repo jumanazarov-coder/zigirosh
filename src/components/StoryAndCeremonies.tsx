@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { InstagramIcon } from './BrandLogo';
 import type { BusinessSettings } from '@/types/database';
-import { formatPhoneHref } from '@/lib/format';
+import { formatPhoneHref, formatUzbekPhoneInput, normalizeUzbekPhone } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 
 interface StoryAndCeremoniesProps {
@@ -32,10 +32,16 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  const isCeremonyPhoneValid = Boolean(normalizeUzbekPhone(cPhone));
+
   const handleCeremonySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setErrorMsg(null);
+    if (!normalizeUzbekPhone(cPhone)) {
+      setErrorMsg('Telefon raqamingizni töliq kiriting (+998 XX XXX XX XX).');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/ceremonies', {
@@ -131,16 +137,38 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                           />
                         </div>
                         <div>
-                          <label htmlFor="cer-phone" className="mb-1 block text-xs text-[#D5C6B1]">
-                            Telefon raqamingiz *
-                          </label>
+                          <div className="mb-1 flex items-center justify-between gap-2">
+                            <label htmlFor="cer-phone" className="block text-xs text-[#D5C6B1]">
+                              Telefon raqamingiz *
+                            </label>
+                            {isCeremonyPhoneValid && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
+                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                Tasdiqlandi
+                              </span>
+                            )}
+                          </div>
                           <input
                             id="cer-phone"
                             type="tel"
+                            inputMode="numeric"
+                            autoComplete="tel"
+                            maxLength={17}
                             required
                             value={cPhone}
-                            onChange={(e) => setCPhone(e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[#8C642F]/50 bg-[#19140F] px-3 text-sm text-[#FFF8ED] focus:border-[#D9A441] focus:outline-none"
+                            onChange={(e) => {
+                              const next = formatUzbekPhoneInput(e.target.value);
+                              setCPhone(next);
+                              if (errorMsg && normalizeUzbekPhone(next)) {
+                                setErrorMsg(null);
+                              }
+                            }}
+                            placeholder="+998 99 888 66 55"
+                            className={`h-11 w-full rounded-xl border bg-[#19140F] px-3 text-sm tracking-wide text-[#FFF8ED] focus:outline-none ${
+                              isCeremonyPhoneValid
+                                ? 'border-emerald-500/60 focus:border-emerald-400'
+                                : 'border-[#8C642F]/50 focus:border-[#D9A441]'
+                            }`}
                           />
                         </div>
                       </div>
