@@ -126,28 +126,28 @@ INSERT INTO products (
   ('22222222-2222-4222-8222-222222222207', '11111111-1111-4111-8111-111111111101', 'toshkent-oshi', 'Toshkent oshi', '[]'::jsonb,
    'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring. Yaqinlaringiz bilan baham ko‘rishga munosib dasturxon taomi.',
    'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring.',
-   '/images/lazer-palov.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/toshkent-oshi.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Buyurtma asosida', NULL, 40, true, false, NULL, false, true, true, false, false, 7),
 
   -- 08 To'y oshi
   ('22222222-2222-4222-8222-222222222208', '11111111-1111-4111-8111-111111111103', 'toy-oshi', 'To‘y oshi', '[]'::jsonb,
    'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Mehmonlar soni, taom miqdori va xizmat tafsilotlarini oldindan kelishib olamiz.',
    'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Tayyorlanish vaqti va narx mehmonlar soniga qarab alohida kelishiladi.',
-   '/images/toy-oshi-kazan.jpg', 'generated_illustration', NULL, 'negotiated', 'Kelishilgan narxda',
+   '/images/toy-oshi.jpg', 'generated_illustration', NULL, 'negotiated', 'Kelishilgan narxda',
    'Katta qozon', NULL, NULL, true, false, 'Marosimlar uchun', false, true, true, false, false, 8),
 
   -- 09 Jizli / Ijjonli yurt xo'rozi
   ('22222222-2222-4222-8222-222222222209', '11111111-1111-4111-8111-111111111102', 'jizli-yurt-xorozi', 'Jizli / Ijjonli yurt xo‘rozi', '["Jaydari xo‘roz"]'::jsonb,
    'Dumba bilan tayyorlanadigan yurt xo‘rozi. Go‘shtli taomlarni xush ko‘ruvchilar uchun o‘ziga xos va serlazzat tanlov.',
    'Dumba bilan tayyorlanadigan yurt xo‘rozi (Jaydari xo‘roz). 1 kg narxi 150 000 so‘m. Buyurtma vazni va mavjudligini telefon orqali aniqlashtiring.',
-   '/images/yurt-xorozi.jpg', 'generated_illustration', 150000, 'fixed', '150 000 so‘m',
+   '/images/jizli-xoroz.jpg', 'generated_illustration', 150000, 'fixed', '150 000 so‘m',
    '1 kg', NULL, NULL, true, false, 'Maxsus taom', false, true, true, false, false, 9),
 
   -- 10 Shappik xo'roz
   ('22222222-2222-4222-8222-222222222210', '11111111-1111-4111-8111-111111111102', 'shappik-xoroz', 'Shappik xo‘roz', '[]'::jsonb,
    'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi. Dasturxoningizga o‘zgacha lazzat qo‘shing.',
    'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi.',
-   '/images/yurt-xorozi.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
+   '/images/shappik-xoroz.jpg', 'generated_illustration', NULL, 'on_request', 'Buyurtma asosida',
    'Buyurtma asosida', NULL, NULL, true, false, NULL, false, true, true, false, false, 10),
 
   -- 11 Achichuk

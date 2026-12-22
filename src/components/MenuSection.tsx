@@ -53,11 +53,6 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
     return products
       .filter((p) => {
         if (selectedCategoryId !== 'all' && p.category_id !== selectedCategoryId) return false;
-        // Hide placeholder unpriced dishes from default view unless user is searching
-        if (!q && (!p.price_uzs || p.price_uzs <= 0)) {
-          const hasPricedVariant = Boolean(p.variants?.some((v) => v.price_uzs && v.price_uzs > 0));
-          if (!hasPricedVariant) return false;
-        }
         if (!q) return true;
         return (
           p.name_uz.toLowerCase().includes(q) ||
@@ -68,7 +63,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
       .sort((a, b) => {
         const aPriced = a.price_uzs && a.price_uzs > 0 ? 1 : 0;
         const bPriced = b.price_uzs && b.price_uzs > 0 ? 1 : 0;
-        return bPriced - aPriced;
+        if (aPriced !== bPriced) return bPriced - aPriced;
+        return a.display_order - b.display_order;
       });
   }, [products, selectedCategoryId, searchQuery]);
 
