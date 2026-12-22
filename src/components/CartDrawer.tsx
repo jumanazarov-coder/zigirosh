@@ -361,11 +361,11 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                   type="tel"
                   inputMode="numeric"
                   autoComplete="tel"
-                  maxLength={17}
+                  maxLength={20}
                   required
                   value={customerPhone}
                   onChange={(e) => {
-                    const next = formatUzbekPhoneInput(e.target.value);
+                    const next = formatUzbekPhoneInput(e.target.value, customerPhone);
                     setCustomerPhone(next);
                     if (errorMsg && normalizeUzbekPhone(next)) {
                       setErrorMsg(null);

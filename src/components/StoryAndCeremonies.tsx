@@ -153,11 +153,11 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                             type="tel"
                             inputMode="numeric"
                             autoComplete="tel"
-                            maxLength={17}
+                            maxLength={20}
                             required
                             value={cPhone}
                             onChange={(e) => {
-                              const next = formatUzbekPhoneInput(e.target.value);
+                              const next = formatUzbekPhoneInput(e.target.value, cPhone);
                               setCPhone(next);
                               if (errorMsg && normalizeUzbekPhone(next)) {
                                 setErrorMsg(null);

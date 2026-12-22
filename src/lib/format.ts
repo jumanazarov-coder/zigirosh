@@ -12,38 +12,76 @@ export function formatPhoneHref(phone: string): string {
 }
 
 export function normalizeUzbekPhone(input: string): string | null {
-  const digits = input.replace(/\D/g, '');
+  const trimmed = input.trim();
+  const digits = trimmed.replace(/\D/g, '');
   if (digits.length === 9) {
     return `+998${digits}`;
   }
   if (digits.length === 12 && digits.startsWith('998')) {
     return `+${digits}`;
   }
+  if (trimmed.startsWith('+') && !digits.startsWith('998') && digits.length >= 10 && digits.length <= 15) {
+    return `+${digits}`;
+  }
   return null;
 }
 
-export function formatUzbekPhoneInput(raw: string): string {
-  const trimmed = raw.trim();
-  const digits = trimmed.replace(/\D/g, '');
+export function formatUzbekPhoneInput(raw: string, prev?: string): string {
+  const trimmedStart = raw.replace(/^\s+/, '');
+  const digits = trimmedStart.replace(/\D/g, '');
+
+  // Allow international numbers if user explicitly types/pastes + followed by non-998 code
+  if (trimmedStart.startsWith('+') && !trimmedStart.startsWith('+998') && !'+998'.startsWith(trimmedStart)) {
+    return `+${digits.slice(0, 15)}`;
+  }
 
   let local = '';
-  if (trimmed.startsWith('+998') || (trimmed.startsWith('+') && digits.startsWith('998'))) {
+  if (trimmedStart.startsWith('+998') || (trimmedStart.startsWith('+') && digits.startsWith('998'))) {
     local = digits.slice(3, 12);
   } else if (digits.length >= 10 && digits.startsWith('998')) {
     local = digits.slice(3, 12);
-  } else if (digits === '998' && trimmed.includes('998')) {
-    // Handle backspacing the trailing space of "+998 " -> "+998"
-    local = trimmed.startsWith('+') ? '' : digits;
+  } else if (digits === '998' && trimmedStart.startsWith('+')) {
+    local = '';
   } else {
     local = digits.slice(0, 9);
   }
 
-  let formatted = '+998 ';
-  if (local.length > 0) formatted += local.slice(0, 2);
-  if (local.length > 2) formatted += ` ${local.slice(2, 5)}`;
-  if (local.length > 5) formatted += ` ${local.slice(5, 7)}`;
-  if (local.length > 7) formatted += ` ${local.slice(7, 9)}`;
-  return formatted;
+  const isDeleting = typeof prev === 'string' && raw.length < prev.length;
+
+  // If user pressed Backspace right after an auto-inserted space (e.g. "+998 99 "),
+  // remove the space AND the last digit so deleting never feels stuck.
+  if (
+    isDeleting &&
+    typeof prev === 'string' &&
+    prev.length > 5 &&
+    prev.endsWith(' ') &&
+    raw === prev.slice(0, -1) &&
+    local.length > 0
+  ) {
+    local = local.slice(0, -1);
+  }
+
+  if (local.length === 0) {
+    return '+998 ';
+  }
+
+  if (isDeleting) {
+    if (local.length <= 2) return `+998 ${local}`;
+    if (local.length <= 5) return `+998 ${local.slice(0, 2)} ${local.slice(2)}`;
+    if (local.length <= 7) return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
+    return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
+  }
+
+  // Forward typing / pasting: automatically open spaces after 2, 5, and 7 local digits
+  if (local.length === 1) return `+998 ${local}`;
+  if (local.length === 2) return `+998 ${local} `;
+  if (local.length < 5) return `+998 ${local.slice(0, 2)} ${local.slice(2)}`;
+  if (local.length === 5) return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} `;
+  if (local.length < 7) return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5)}`;
+  if (local.length === 7) {
+    return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} `;
+  }
+  return `+998 ${local.slice(0, 2)} ${local.slice(2, 5)} ${local.slice(5, 7)} ${local.slice(7, 9)}`;
 }
 
 export function formatUzbekPhoneDisplay(normalized: string): string {
