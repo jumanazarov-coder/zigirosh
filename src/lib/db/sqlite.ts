@@ -38,9 +38,15 @@ export function getSqliteDb(): DatabaseSyncType {
   }
   if (!dbInstance) {
     try {
-      // Dynamic require prevents top-level module crash if node:sqlite is absent in serverless
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
+      // Use process.getBuiltinModule so Turbopack/bundlers do not rewrite node:sqlite
+      const sqliteMod =
+        typeof process.getBuiltinModule === 'function'
+          ? (process.getBuiltinModule('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType } | undefined)
+          : undefined;
+      if (!sqliteMod?.DatabaseSync) {
+        throw new Error('node:sqlite not available');
+      }
+      const { DatabaseSync } = sqliteMod;
       try {
         dbInstance = new DatabaseSync(getDbPath());
       } catch {
