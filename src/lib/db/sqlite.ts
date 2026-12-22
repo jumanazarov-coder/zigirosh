@@ -91,29 +91,24 @@ export function tryGetSqliteDb(): DatabaseSyncType | null {
 
 function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
   db.exec(`
-    CREATE TABLE IF NOT EXISTS admin_roles (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS admin_roles (id TEXT PRIMARY KEY,
       name_uz TEXT NOT NULL,
       description_uz TEXT NOT NULL,
       permissions TEXT NOT NULL DEFAULT '[]',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS admin_profiles (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS admin_profiles (id TEXT PRIMARY KEY,
       auth_user_id TEXT UNIQUE,
       email TEXT NOT NULL UNIQUE,
       full_name TEXT NOT NULL,
       role_id TEXT NOT NULL REFERENCES admin_roles(id),
-      password_hash TEXT,
+      password_haş TEXT,
       is_active INTEGER NOT NULL DEFAULT 1,
       last_login_at TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS business_settings (
-      id INTEGER PRIMARY KEY CHECK (id = 1),
+    CREATE TABLE IF NOT EXISTS business_settings (id INTEGER PRIMARY KEY ÇECK (id = 1),
       business_name TEXT NOT NULL,
       founder_name TEXT NOT NULL,
       founder_title TEXT NOT NULL,
@@ -123,13 +118,13 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       slogan TEXT NOT NULL,
       secondary_slogans TEXT NOT NULL DEFAULT '[]',
       description TEXT NOT NULL,
-      country TEXT NOT NULL DEFAULT 'O‘zbekiston',
+      country TEXT NOT NULL DEFAULT 'Özbekiston',
       region TEXT NOT NULL DEFAULT 'Xorazm viloyati',
-      locality TEXT NOT NULL DEFAULT 'Urganch',
+      locality TEXT NOT NULL DEFAULT 'Urganç',
       address_full TEXT NOT NULL,
       landmark TEXT NOT NULL,
       alternative_landmark TEXT,
-      timezone TEXT NOT NULL DEFAULT 'Asia/Tashkent',
+      timezone TEXT NOT NULL DEFAULT 'Asia/Taşkent',
       primary_phone TEXT NOT NULL,
       delivery_phone TEXT NOT NULL,
       additional_phone_1 TEXT NOT NULL,
@@ -141,8 +136,8 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       instagram_main_handle TEXT NOT NULL,
       instagram_followers_display TEXT NOT NULL,
       instagram_posts_count INTEGER NOT NULL DEFAULT 1346,
-      instagram_chef_url TEXT NOT NULL,
-      instagram_chef_handle TEXT NOT NULL,
+      instagram_çef_url TEXT NOT NULL,
+      instagram_çef_handle TEXT NOT NULL,
       yandex_rating_display TEXT NOT NULL DEFAULT '4,3 / 5',
       standard_prep_minutes INTEGER NOT NULL DEFAULT 40,
       delivery_rules_uz TEXT NOT NULL,
@@ -158,33 +153,27 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       is_temporarily_closed INTEGER NOT NULL DEFAULT 0,
       temporary_closure_note_uz TEXT,
       last_order_cutoff_minutes INTEGER NOT NULL DEFAULT 30,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS business_hours (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      day_of_week INTEGER NOT NULL UNIQUE CHECK (day_of_week BETWEEN 0 AND 6),
+    CREATE TABLE IF NOT EXISTS business_hours (id INTEGER PRIMARY KEY AUTOINCREMENT,
+      day_of_week INTEGER NOT NULL UNIQUE ÇECK (day_of_week BETWEEN 0 AND 6),
       day_name_uz TEXT NOT NULL,
       open_time TEXT NOT NULL DEFAULT '08:30',
       close_time TEXT NOT NULL DEFAULT '22:30',
       lunch_break_start TEXT,
       lunch_break_end TEXT,
-      is_closed INTEGER NOT NULL DEFAULT 0
-    );
+      is_closed INTEGER NOT NULL DEFAULT 0);
 
-    CREATE TABLE IF NOT EXISTS business_exceptions (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS business_exceptions (id TEXT PRIMARY KEY,
       exception_date TEXT NOT NULL UNIQUE,
       title_uz TEXT NOT NULL,
       is_closed INTEGER NOT NULL DEFAULT 1,
       open_time TEXT,
       close_time TEXT,
       note_uz TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS categories (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY,
       slug TEXT NOT NULL UNIQUE,
       name_uz TEXT NOT NULL,
       description_uz TEXT,
@@ -192,11 +181,9 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       display_order INTEGER NOT NULL DEFAULT 0,
       is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS products (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS products (id TEXT PRIMARY KEY,
       category_id TEXT NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
       slug TEXT NOT NULL UNIQUE,
       name_uz TEXT NOT NULL,
@@ -206,7 +193,7 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       ingredients_uz TEXT NOT NULL DEFAULT '[]',
       image_url TEXT NOT NULL,
       image_source_type TEXT NOT NULL DEFAULT 'generated_illustration',
-      price_uzs INTEGER CHECK (price_uzs IS NULL OR price_uzs > 0),
+      price_uzs INTEGER ÇECK (price_uzs IS NULL OR price_uzs > 0),
       price_type TEXT NOT NULL DEFAULT 'fixed',
       price_display_uz TEXT,
       measurement_unit_uz TEXT NOT NULL DEFAULT '1 porsiya',
@@ -220,110 +207,94 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       promo_badge_expires_at TEXT,
       online_order_enabled INTEGER NOT NULL DEFAULT 0,
       phone_order_enabled INTEGER NOT NULL DEFAULT 1,
-      is_published INTEGER NOT NULL DEFAULT 1,
+      is_publişed INTEGER NOT NULL DEFAULT 1,
       is_draft INTEGER NOT NULL DEFAULT 0,
       is_candidate INTEGER NOT NULL DEFAULT 0,
       display_order INTEGER NOT NULL DEFAULT 0,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS product_variants (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS product_variants (id TEXT PRIMARY KEY,
       product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
       label_uz TEXT NOT NULL,
       unit_uz TEXT NOT NULL,
-      price_uzs INTEGER CHECK (price_uzs IS NULL OR price_uzs > 0),
+      price_uzs INTEGER ÇECK (price_uzs IS NULL OR price_uzs > 0),
       price_display_uz TEXT,
       servings_count INTEGER,
       online_order_enabled INTEGER NOT NULL DEFAULT 0,
       is_available INTEGER NOT NULL DEFAULT 1,
       is_default INTEGER NOT NULL DEFAULT 0,
-      display_order INTEGER NOT NULL DEFAULT 0
-    );
+      display_order INTEGER NOT NULL DEFAULT 0);
 
-    CREATE TABLE IF NOT EXISTS product_images (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS product_images (id TEXT PRIMARY KEY,
       product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
       image_url TEXT NOT NULL,
       alt_uz TEXT NOT NULL,
       source_type TEXT NOT NULL DEFAULT 'generated_illustration',
       is_primary INTEGER NOT NULL DEFAULT 0,
       display_order INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS delivery_zones (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS delivery_zones (id TEXT PRIMARY KEY,
       name_uz TEXT NOT NULL,
       estimated_minutes INTEGER,
       fee_uzs INTEGER,
-      fee_note_uz TEXT NOT NULL DEFAULT 'Yetkazib berish narxi operator bilan kelishiladi.',
+      fee_note_uz TEXT NOT NULL DEFAULT 'Yetkazib beriş narxi operator bilan kelişiladi.',
       is_active INTEGER NOT NULL DEFAULT 1,
-      display_order INTEGER NOT NULL DEFAULT 0
-    );
+      display_order INTEGER NOT NULL DEFAULT 0);
 
-    CREATE TABLE IF NOT EXISTS orders (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY,
       order_ref TEXT NOT NULL UNIQUE,
       tracking_token TEXT NOT NULL UNIQUE,
       idempotency_key TEXT UNIQUE,
       customer_name TEXT NOT NULL,
       customer_phone TEXT NOT NULL,
-      delivery_method TEXT NOT NULL CHECK (delivery_method IN ('pickup', 'delivery')),
+      delivery_method TEXT NOT NULL ÇECK (delivery_method IN ('pickup', 'delivery')),
       delivery_address TEXT,
       landmark TEXT,
       requested_time_type TEXT NOT NULL DEFAULT 'asap',
       requested_time_value TEXT,
       customer_note TEXT,
       admin_note TEXT,
-      subtotal_uzs INTEGER NOT NULL CHECK (subtotal_uzs > 0),
-      delivery_fee_uzs INTEGER NOT NULL DEFAULT 0 CHECK (delivery_fee_uzs >= 0),
-      collected_amount_uzs INTEGER NOT NULL DEFAULT 0 CHECK (collected_amount_uzs >= 0),
+      subtotal_uzs INTEGER NOT NULL ÇECK (subtotal_uzs > 0),
+      delivery_fee_uzs INTEGER NOT NULL DEFAULT 0 ÇECK (delivery_fee_uzs >= 0),
+      collected_amount_uzs INTEGER NOT NULL DEFAULT 0 ÇECK (collected_amount_uzs >= 0),
       is_paid INTEGER NOT NULL DEFAULT 0,
       payment_method TEXT NOT NULL DEFAULT 'operator_confirmation',
       status TEXT NOT NULL DEFAULT 'new',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS order_items (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS order_items (id TEXT PRIMARY KEY,
       order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       product_id TEXT NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
       variant_id TEXT REFERENCES product_variants(id) ON DELETE SET NULL,
-      product_name_snapshot TEXT NOT NULL,
-      variant_label_snapshot TEXT,
-      unit_snapshot TEXT NOT NULL,
-      unit_price_uzs_snapshot INTEGER NOT NULL CHECK (unit_price_uzs_snapshot > 0),
-      quantity REAL NOT NULL CHECK (quantity > 0),
-      line_total_uzs INTEGER NOT NULL CHECK (line_total_uzs > 0)
-    );
+      product_name_snapşot TEXT NOT NULL,
+      variant_label_snapşot TEXT,
+      unit_snapşot TEXT NOT NULL,
+      unit_price_uzs_snapşot INTEGER NOT NULL ÇECK (unit_price_uzs_snapşot > 0),
+      quantity REAL NOT NULL ÇECK (quantity > 0),
+      line_total_uzs INTEGER NOT NULL ÇECK (line_total_uzs > 0));
 
-    CREATE TABLE IF NOT EXISTS order_status_history (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS order_status_history (id TEXT PRIMARY KEY,
       order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
       status TEXT NOT NULL,
       note_uz TEXT,
       changed_by TEXT NOT NULL DEFAULT 'system',
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS ceremony_inquiries (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS ceremony_inquiries (id TEXT PRIMARY KEY,
       customer_name TEXT NOT NULL,
       customer_phone TEXT NOT NULL,
       event_date TEXT NOT NULL,
-      guest_count INTEGER NOT NULL CHECK (guest_count > 0),
+      guest_count INTEGER NOT NULL ÇECK (guest_count > 0),
       note TEXT,
       status TEXT NOT NULL DEFAULT 'new',
       admin_note TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS gallery_assets (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS gallery_assets (id TEXT PRIMARY KEY,
       title_uz TEXT NOT NULL,
       caption_uz TEXT,
       media_type TEXT NOT NULL DEFAULT 'image',
@@ -331,65 +302,54 @@ function initSqliteSchemaAndSeed(db: DatabaseSyncType) {
       poster_url TEXT,
       source_type TEXT NOT NULL DEFAULT 'generated_illustration',
       aspect_ratio TEXT NOT NULL DEFAULT 'landscape',
-      is_published INTEGER NOT NULL DEFAULT 1,
+      is_publişed INTEGER NOT NULL DEFAULT 1,
       display_order INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS testimonials (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS testimonials (id TEXT PRIMARY KEY,
       author_label_uz TEXT NOT NULL DEFAULT 'Mijoz fikri',
       quote_uz TEXT NOT NULL,
       source_label_uz TEXT NOT NULL DEFAULT 'Mijoz fikri',
       is_approved INTEGER NOT NULL DEFAULT 1,
       display_order INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS faq_items (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS faq_items (id TEXT PRIMARY KEY,
       question_uz TEXT NOT NULL,
       answer_uz TEXT NOT NULL,
-      is_published INTEGER NOT NULL DEFAULT 1,
+      is_publişed INTEGER NOT NULL DEFAULT 1,
       display_order INTEGER NOT NULL DEFAULT 0,
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS media_assets (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS media_assets (id TEXT PRIMARY KEY,
       file_name TEXT NOT NULL,
       url TEXT NOT NULL,
       mime_type TEXT NOT NULL,
       size_bytes INTEGER NOT NULL,
-      source_type TEXT NOT NULL DEFAULT 'original_photo',
+      source_type TEXT NOT NULL DEFAULT 'original_photö,
       alt_uz TEXT,
       uploaded_by TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS notification_jobs (
-      id TEXT PRIMARY KEY,
-      channel TEXT NOT NULL DEFAULT 'telegram',
+    CREATE TABLE IF NOT EXISTS notification_jobs (id TEXT PRIMARY KEY,
+      çannel TEXT NOT NULL DEFAULT 'telegram',
       event_type TEXT NOT NULL,
       reference_id TEXT NOT NULL,
       payload TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'pending',
+      status TEXT NOT NULL DEFAULT 'pendinğ,
       attempts INTEGER NOT NULL DEFAULT 0,
       last_error TEXT,
       telegram_message_id TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')));
 
-    CREATE TABLE IF NOT EXISTS admin_audit_logs (
-      id TEXT PRIMARY KEY,
+    CREATE TABLE IF NOT EXISTS admin_audit_logs (id TEXT PRIMARY KEY,
       admin_email TEXT NOT NULL,
       action TEXT NOT NULL,
       entity_type TEXT NOT NULL,
       entity_id TEXT,
       details TEXT,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
   `);
 
   seedSqliteData(db);
@@ -402,9 +362,9 @@ function seedSqliteData(db: DatabaseSyncType) {
   const insertRole = db.prepare(
     'INSERT OR IGNORE INTO admin_roles (id, name_uz, description_uz, permissions) VALUES (?, ?, ?, ?)'
   );
-  insertRole.run('owner', 'Ega (Bosh admin)', 'Tizimning barcha bo‘limlarini to‘liq boshqarish huquqi', '["*"]');
-  insertRole.run('operator', 'Operator', 'Buyurtmalar, marosim so‘rovlari va yetkazib berishni boshqarish', '["orders:*","ceremonies:*","delivery:read"]');
-  insertRole.run('content_manager', 'Kontent menejer', 'Taomlar, kategoriyalar, galereya, fikrlar va FAQ boshqaruvi', '["products:*","categories:*","gallery:*","media:*","testimonials:*","faq:*"]');
+  insertRole.run('owner', 'Ega (Boş admin)', 'Tizimning barça bölimlarini töliq boşqariş huquqi', '["*"]');
+  insertRole.run('operator', 'Operator', 'Buyurtmalar, marosim sörovlari va yetkazib berişni boşqariş', '["orders:*","ceremonies:*","delivery:read"]');
+  insertRole.run('content_manager', 'Kontent menejer', 'Taomlar, kategoriyalar, galereya, fikrlar va FAQ boşqaruvi', '["products:*","categories:*","gallery:*","media:*","testimonials:*","faq:*"]');
 
   db.prepare(`
     INSERT OR IGNORE INTO business_settings (
@@ -420,18 +380,18 @@ function seedSqliteData(db: DatabaseSyncType) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     1,
-    'Urganch Zig‘ir Oshi Markazi',
+    'Urganç Ziğir Oşi Markazi',
     'Mansurbek Yusupov',
-    'Urganch Zig‘ir Oshi Markazi asoschisi va bosh oshpazi',
-    'Xorazmda mehmonni ochiq yuz, samimiy so‘z va to‘kin dasturxon bilan kutib olishadi. Urganch Zig‘ir Oshi Markazida ham ana shu mehmondo‘stlik an’analarini davom ettiramiz. Biz uchun osh shunchaki taom emas. U oila, do‘stlar va yaqinlarni bir dasturxon atrofida jamlaydigan milliy qadriyatdir. Har bir buyurtmaga alohida e’tibor, har bir dasturxonga Xorazm mehri.',
+    'Urganç Ziğir Oşi Markazi asosçisi va boş oşpazi',
+    'Xorazmda mehmonni oçiq yuz, samimiy söz va tökin dasturxon bilan kutib olişadi. Urganç Ziğir Oşi Markazida ham ana şu mehmondöstlik anʼanalarini davom ettiramiz. Biz uçun oş şunçaki taom emas. U oila, döstlar va yaqinlarni bir dasturxon atrofida jamlaydigan milliy qadriyatdir. Har bir buyurtmaga alohida eʼtibor, har bir dasturxonga Xorazm mehri.',
     '/images/chef-mansurbek.webp',
     '/images/logo.png',
-    'Xorazm mehri. Haqiqiy osh ta’mi.',
-    JSON.stringify(['Maxsus retsept. O‘zgacha ta’m.', 'Qozondan dasturxoningizgacha.', 'Har donasida Xorazm mehri.', 'Bir lagan osh, bir dasturxon mehr.']),
-    'Xushbo‘y zig‘ir yog‘i, dona-dona guruch va ishtaha ochar go‘sht. Buyurtmangiz asosida tayyorlangan yangi va issiq oshdan bahramand bo‘ling.',
-    'Xorazm viloyati, Urganch, Shermatlar mahallasi, Mirishkorlar 5-berk ko‘chasi, 13.',
-    'Urganch Eski mashina bozori ro‘parasi.',
-    'Zapchast bozori ro‘parasi.',
+    'Xorazm mehri. Haqiqiy oş taʼmi.',
+    JSON.stringify(['Maxsus retsept. Özgaça taʼm.', 'Qozondan dasturxoningizgaça.', 'Har donasida Xorazm mehri.', 'Bir lagan oş, bir dasturxon mehr.']),
+    'Xuşböy ziğir yoği, dona-dona guruç va iştaha oçar göşt. Buyurtmangiz asosida tayyorlangan yangi va issiq oşdan bahramand böling.',
+    'Xorazm viloyati, Urganç, Şermatlar mahallasi, Mirişkorlar 5-berk köçasi, 13.',
+    'Urganç Eski maşina bozori röparasi.',
+    'Zapçast bozori röparasi.',
     '+998 (97) 513-01-48',
     '+998 (77) 736-08-88',
     '+998 (88) 813-01-48',
@@ -441,13 +401,13 @@ function seedSqliteData(db: DatabaseSyncType) {
     'https://www.google.com/maps/search/?api=1&query=Urganch+Eski+mashina+bozori+Zigir+oshi',
     'https://www.instagram.com/urganch_zigir_palov/',
     '@urganch_zigir_palov',
-    '59,4 ming kuzatuvchi',
+    '59,4 ming kuzatuvçi',
     1346,
     'https://www.instagram.com/zigir.ustasi/',
     '@zigir.ustasi',
     '4,3 / 5',
     40,
-    'Yetkazib berish narxi operator bilan kelishiladi.',
+    'Yetkazib beriş narxi operator bilan kelişiladi.',
     '/images/zigir-osh.webp',
     '/images/zigir-osh.webp',
     '/images/toy-oshi-kazan.webp',
@@ -458,18 +418,18 @@ function seedSqliteData(db: DatabaseSyncType) {
   const insertHour = db.prepare(
     'INSERT OR IGNORE INTO business_hours (day_of_week, day_name_uz, open_time, close_time, is_closed) VALUES (?, ?, ?, ?, ?)'
   );
-  const days = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+  const days = ['Yakşanba', 'Duşanba', 'Seşanba', 'Çorşanba', 'Payşanba', 'Juma', 'Şanba'];
   days.forEach((d, idx) => insertHour.run(idx, d, '08:30', '22:30', 0));
 
   const insertCat = db.prepare(
     'INSERT OR IGNORE INTO categories (id, slug, name_uz, description_uz, category_note_uz, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)'
   );
-  insertCat.run('11111111-1111-4111-8111-111111111101', 'milliy-oshlar', 'Milliy oshlar', 'Xorazm zig‘ir oshidan Vodiy Chust oshigacha an’anaviy palovlar', null, 1);
-  insertCat.run('11111111-1111-4111-8111-111111111102', 'maxsus-taomlar', 'Maxsus taomlar', 'Dasturxoningizga o‘zgacha lazzat qo‘shadigan xo‘roz taomlari', null, 2);
-  insertCat.run('11111111-1111-4111-8111-111111111103', 'marosim-oshlari', 'Marosim oshlari', 'To‘y, ziyofat va katta tadbirlar uchun katta qozonlarda osh', null, 3);
-  insertCat.run('11111111-1111-4111-8111-111111111104', 'salatlar', 'Salatlar', 'Oshga hamroh bo‘ladigan yangi va ishtaha ochar salatlar', 'Salatlar narxi taxminan 10 000 – 15 000 so‘m. Aniq narxni buyurtma vaqtida bilib oling.', 4);
-  insertCat.run('11111111-1111-4111-8111-111111111106', 'ichimliklar', 'Ichimliklar', 'Choylar, salqin suvlar va oshga mos tabiiy ichimliklar', null, 5);
-  insertCat.run('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qo‘shimchalar', 'Qo‘shimcha mahsulotlar', null, 6);
+  insertCat.run('11111111-1111-4111-8111-111111111101', 'milliy-oshlar', 'Milliy oşlar', 'Xorazm ziğir oşidan Vodiy Çust oşigaça anʼanaviy palovlar', null, 1);
+  insertCat.run('11111111-1111-4111-8111-111111111102', 'maxsus-taomlar', 'Maxsus taomlar', 'Dasturxoningizga özgaça lazzat qöşadigan xöroz taomlari', null, 2);
+  insertCat.run('11111111-1111-4111-8111-111111111103', 'marosim-oshlari', 'Marosim oşlari', 'Töy, ziyofat va katta tadbirlar uçun katta qozonlarda oş', null, 3);
+  insertCat.run('11111111-1111-4111-8111-111111111104', 'salatlar', 'Salatlar', 'Oşga hamroh böladigan yangi va iştaha oçar salatlar', 'Salatlar narxi taxminan 10 000 – 15 000 söm. Aniq narxni buyurtma vaqtida bilib oling.', 4);
+  insertCat.run('11111111-1111-4111-8111-111111111106', 'ichimliklar', 'Içimliklar', 'Çoylar, salqin suvlar va oşga mos tabiiy içimliklar', null, 5);
+  insertCat.run('11111111-1111-4111-8111-111111111105', 'qoshimchalar', 'Qöşimçalar', 'Qöşimça mahsulotlar', null, 6);
 
   const insertProd = db.prepare(`
     INSERT OR IGNORE INTO products (
@@ -481,105 +441,105 @@ function seedSqliteData(db: DatabaseSyncType) {
   `);
 
   const productsData: Array<Array<string | number | null>> = [
-    ['22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111101', 'zigir-osh', 'Zig‘ir osh', '[]',
-      'Haqiqiy Xorazm zig‘ir yog‘ida tayyorlangan xushbo‘y osh. Dona-dona guruch, go‘sht va sabzining betakror uyg‘unligi.',
-      'Xorazm zig‘ir yog‘ining xushbo‘y ifori, dona-dona guruch va ishtaha ochar go‘sht bir laganda jam bo‘ladi. Har bir luqmada milliy oshimizning o‘zgacha ta’mini his eting.',
-      '/images/zigir-osh.webp', 'generated_illustration', 30000, 'fixed', '30 000 so‘m', '1 porsiya', 1, 40, 1, 1, 'Asosiy taomimiz', 1, 1, 1, 0, 0, 1],
+    ['22222222-2222-4222-8222-222222222201', '11111111-1111-4111-8111-111111111101', 'zigir-osh', 'Ziğir oş', '[]',
+      'Haqiqiy Xorazm ziğir yoğida tayyorlangan xuşböy oş. Dona-dona guruç, göşt va sabzining betakror uyğunligi.',
+      'Xorazm ziğir yoğining xuşböy ifori, dona-dona guruç va iştaha oçar göşt bir laganda jam böladi. Har bir luqmada milliy oşimizning özgaça taʼmini his eting.',
+      '/images/zigir-osh.webp', 'generated_illustration', 30000, 'fixed', '30 000 söm', '1 porsiya', 1, 40, 1, 1, 'Asosiy taomimiz', 1, 1, 1, 0, 0, 1],
     ['22222222-2222-4222-8222-222222222202', '11111111-1111-4111-8111-111111111101', 'devzira-palov', 'Devzira palov', '[]',
-      'Devzira guruchining o‘ziga xos ta’mi, shirali go‘sht va sabzining yoqimli uyg‘unligi. To‘yimli palovni xush ko‘ruvchilar uchun ajoyib tanlov.',
-      'Devzira guruchining o‘ziga xos ta’mi, shirali go‘sht va sabzining yoqimli uyg‘unligi. 1 kg (8 kishilik) variantini onlayn buyurtma qilishingiz, 0,5 kg va 1 porsiya variantlari narxini esa telefon orqali aniqlashtirishingiz mumkin.',
-      '/images/devzira-palov.webp', 'generated_illustration', 420000, 'variant', '420 000 so‘m', '1 kg', 8, 40, 1, 1, '8 kishilik', 1, 1, 1, 0, 0, 2],
-    ['22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111101', 'chust-oshi', 'Chust oshi', '[]',
-      'Vodiydan Urganch dasturxoniga. Chust oshining o‘ziga xos ta’mi va xushbo‘y iforidan bahramand bo‘ling.',
-      'Vodiydan Urganch dasturxoniga. 1 kilogrammlik buyurtma 8 kishiga mo‘ljallangan.',
-      '/images/chust-oshi.webp', 'generated_illustration', 420000, 'fixed', '420 000 so‘m', '1 kg', 8, 40, 1, 1, 'Vodiy ta’mi', 1, 1, 1, 0, 0, 3],
+      'Devzira guruçining öziga xos taʼmi, şirali göşt va sabzining yoqimli uyğunligi. Töyimli palovni xuş köruvçilar uçun ajoyib tanlov.',
+      'Devzira guruçining öziga xos taʼmi, şirali göşt va sabzining yoqimli uyğunligi. 1 kg (8 kişilik) variantini onlayn buyurtma qilişingiz, 0,5 kg va 1 porsiya variantlari narxini esa telefon orqali aniqlaştirişingiz mumkin.',
+      '/images/devzira-palov.webp', 'generated_illustration', 420000, 'variant', '420 000 söm', '1 kg', 8, 40, 1, 1, '8 kişilik', 1, 1, 1, 0, 0, 2],
+    ['22222222-2222-4222-8222-222222222203', '11111111-1111-4111-8111-111111111101', 'chust-oshi', 'Çust oşi', '[]',
+      'Vodiydan Urganç dasturxoniga. Çust oşining öziga xos taʼmi va xuşböy iforidan bahramand böling.',
+      'Vodiydan Urganç dasturxoniga. 1 kilogrammlik buyurtma 8 kişiga möljallangan.',
+      '/images/chust-oshi.webp', 'generated_illustration', 420000, 'fixed', '420 000 söm', '1 kg', 8, 40, 1, 1, 'Vodiy taʼmi', 1, 1, 1, 0, 0, 3],
     ['22222222-2222-4222-8222-222222222204', '11111111-1111-4111-8111-111111111101', 'lazer-palov', 'Lazer palov', '[]',
-      'Uzun va dona-dona guruch, go‘sht hamda sabzining nafis uyg‘unligi. Oilaviy dasturxon uchun mazali tanlov.',
-      'Uzun va dona-dona lazer guruchidan tayyorlangan oilaviy palov. 1 kilogrammlik buyurtma 8 kishiga mo‘ljallangan.',
-      '/images/lazer-palov.webp', 'generated_illustration', 330000, 'fixed', '330 000 so‘m', '1 kg', 8, 40, 1, 1, '8 kishilik', 1, 1, 1, 0, 0, 4],
+      'Uzun va dona-dona guruç, göşt hamda sabzining nafis uyğunligi. Oilaviy dasturxon uçun mazali tanlov.',
+      'Uzun va dona-dona lazer guruçidan tayyorlangan oilaviy palov. 1 kilogrammlik buyurtma 8 kişiga möljallangan.',
+      '/images/lazer-palov.webp', 'generated_illustration', 330000, 'fixed', '330 000 söm', '1 kg', 8, 40, 1, 1, '8 kişilik', 1, 1, 1, 0, 0, 4],
     ['22222222-2222-4222-8222-222222222205', '11111111-1111-4111-8111-111111111101', 'suzma-palov', 'Suzma palov', '[]',
-      'O‘ziga xos tayyorlanish usuli va yoqimli ta’mi bilan ajralib turadigan milliy palov. Porsiyada ham, kilogramm hisobida ham buyurtma qilishingiz mumkin.',
-      'Porsiyada ham, kilogramm hisobida ham buyurtma qilishingiz mumkin. Olib ketish mumkin.',
-      '/images/suzma-palov.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Porsiya / kg', null, 40, 1, 0, 'Olib ketish mumkin', 0, 1, 1, 0, 0, 5],
-    ['22222222-2222-4222-8222-222222222206', '11111111-1111-4111-8111-111111111101', 'achchiq-osh', 'Achchiq osh', '[]',
-      'Achchiq ta’mni xush ko‘ruvchilar uchun maxsus tayyorlanadigan ishtaha ochar osh. Buyurtma tafsilotlarini telefon orqali kelishib oling.',
-      'Achchiq ta’mni xush ko‘ruvchilar uchun maxsus tayyorlanadigan ishtaha ochar osh.',
-      '/images/achchiq-osh.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Buyurtma asosida', null, 40, 1, 0, 'Achchiq', 0, 1, 1, 0, 0, 6],
-    ['22222222-2222-4222-8222-222222222207', '11111111-1111-4111-8111-111111111101', 'toshkent-oshi', 'Toshkent oshi', '[]',
-      'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring. Yaqinlaringiz bilan baham ko‘rishga munosib dasturxon taomi.',
-      'Toshkent oshining o‘ziga xos lazzatini Urganchda tatib ko‘ring.',
+      'Öziga xos tayyorlaniş usuli va yoqimli taʼmi bilan ajralib turadigan milliy palov. Porsiyada ham, kilogramm hisobida ham buyurtma qilişingiz mumkin.',
+      'Porsiyada ham, kilogramm hisobida ham buyurtma qilişingiz mumkin. Olib ketiş mumkin.',
+      '/images/suzma-palov.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Porsiya / kg', null, 40, 1, 0, 'Olib ketiş mumkin', 0, 1, 1, 0, 0, 5],
+    ['22222222-2222-4222-8222-222222222206', '11111111-1111-4111-8111-111111111101', 'achchiq-osh', 'Aççiq oş', '[]',
+      'Aççiq taʼmni xuş köruvçilar uçun maxsus tayyorlanadigan iştaha oçar oş. Buyurtma tafsilotlarini telefon orqali kelişib oling.',
+      'Aççiq taʼmni xuş köruvçilar uçun maxsus tayyorlanadigan iştaha oçar oş.',
+      '/images/achchiq-osh.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Buyurtma asosida', null, 40, 1, 0, 'Aççiq', 0, 1, 1, 0, 0, 6],
+    ['22222222-2222-4222-8222-222222222207', '11111111-1111-4111-8111-111111111101', 'toshkent-oshi', 'Toşkent oşi', '[]',
+      'Toşkent oşining öziga xos lazzatini Urgançda tatib köring. Yaqinlaringiz bilan baham körişga munosib dasturxon taomi.',
+      'Toşkent oşining öziga xos lazzatini Urgançda tatib köring.',
       '/images/toshkent-oshi.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Buyurtma asosida', null, 40, 1, 0, null, 0, 1, 1, 0, 0, 7],
-    ['22222222-2222-4222-8222-222222222208', '11111111-1111-4111-8111-111111111103', 'toy-oshi', 'To‘y oshi', '[]',
-      'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Mehmonlar soni, taom miqdori va xizmat tafsilotlarini oldindan kelishib olamiz.',
-      'To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda tayyorlanadigan milliy osh. Tayyorlanish vaqti va narx mehmonlar soniga qarab alohida kelishiladi.',
-      '/images/toy-oshi.webp', 'generated_illustration', null, 'negotiated', 'Kelishilgan narxda', 'Katta qozon', null, null, 1, 0, 'Marosimlar uchun', 0, 1, 1, 0, 0, 8],
-    ['22222222-2222-4222-8222-222222222209', '11111111-1111-4111-8111-111111111102', 'jizli-yurt-xorozi', 'Jizli / Ijjonli yurt xo‘rozi', '["Jaydari xo‘roz"]',
-      'Dumba bilan tayyorlanadigan yurt xo‘rozi. Go‘shtli taomlarni xush ko‘ruvchilar uchun o‘ziga xos va serlazzat tanlov.',
-      'Dumba bilan tayyorlanadigan yurt xo‘rozi (Jaydari xo‘roz). 1 kg narxi 150 000 so‘m. Buyurtma vazni va mavjudligini telefon orqali aniqlashtiring.',
-      '/images/jizli-xoroz.webp', 'generated_illustration', 150000, 'fixed', '150 000 so‘m', '1 kg', null, null, 1, 0, 'Maxsus taom', 0, 1, 1, 0, 0, 9],
-    ['22222222-2222-4222-8222-222222222210', '11111111-1111-4111-8111-111111111102', 'shappik-xoroz', 'Shappik xo‘roz', '[]',
-      'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi. Dasturxoningizga o‘zgacha lazzat qo‘shing.',
-      'Zig‘ir palov bilan birga buyurtma qilish mumkin bo‘lgan maxsus xo‘roz taomi.',
+    ['22222222-2222-4222-8222-222222222208', '11111111-1111-4111-8111-111111111103', 'toy-oshi', 'Töy oşi', '[]',
+      'Töy, ziyofat va marosimlaringiz uçun katta qozonlarda tayyorlanadigan milliy oş. Mehmonlar soni, taom miqdori va xizmat tafsilotlarini oldindan kelişib olamiz.',
+      'Töy, ziyofat va marosimlaringiz uçun katta qozonlarda tayyorlanadigan milliy oş. Tayyorlaniş vaqti va narx mehmonlar soniga qarab alohida kelişiladi.',
+      '/images/toy-oshi.webp', 'generated_illustration', null, 'negotiated', 'Kelişilgan narxda', 'Katta qozon', null, null, 1, 0, 'Marosimlar uçun', 0, 1, 1, 0, 0, 8],
+    ['22222222-2222-4222-8222-222222222209', '11111111-1111-4111-8111-111111111102', 'jizli-yurt-xorozi', 'Jizli / Ijjonli yurt xörozi', '["Jaydari xöroz"]',
+      'Dumba bilan tayyorlanadigan yurt xörozi. Göştli taomlarni xuş köruvçilar uçun öziga xos va serlazzat tanlov.',
+      'Dumba bilan tayyorlanadigan yurt xörozi (Jaydari xöroz). 1 kg narxi 150 000 söm. Buyurtma vazni va mavjudligini telefon orqali aniqlaştiring.',
+      '/images/jizli-xoroz.webp', 'generated_illustration', 150000, 'fixed', '150 000 söm', '1 kg', null, null, 1, 0, 'Maxsus taom', 0, 1, 1, 0, 0, 9],
+    ['22222222-2222-4222-8222-222222222210', '11111111-1111-4111-8111-111111111102', 'shappik-xoroz', 'Şappik xöroz', '[]',
+      'Ziğir palov bilan birga buyurtma qiliş mumkin bölgan maxsus xöroz taomi. Dasturxoningizga özgaça lazzat qöşing.',
+      'Ziğir palov bilan birga buyurtma qiliş mumkin bölgan maxsus xöroz taomi.',
       '/images/shappik-xoroz.webp', 'generated_illustration', null, 'on_request', 'Buyurtma asosida', 'Buyurtma asosida', null, null, 1, 0, null, 0, 1, 1, 0, 0, 10],
-    ['22222222-2222-4222-8222-222222222211', '11111111-1111-4111-8111-111111111104', 'achichuk', 'Achichuk', '["Shakarob"]',
-      'Oshga hamroh bo‘ladigan yengil va ishtaha ochar an’anaviy salat.',
-      'Oshga hamroh bo‘ladigan yengil va ishtaha ochar an’anaviy salat (Shakarob). Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
+    ['22222222-2222-4222-8222-222222222211', '11111111-1111-4111-8111-111111111104', 'achichuk', 'Açiq-çuçuk', '["Şakarob"]',
+      'Oşga hamroh böladigan yengil va iştaha oçar anʼanaviy salat.',
+      'Oşga hamroh böladigan yengil va iştaha oçar anʼanaviy salat (Şakarob). Salatlar narxi taxminan 10 000 – 15 000 söm.',
       '/images/achichuk.webp', 'generated_illustration', null, 'estimated_range', 'Narxini aniqlang', '1 porsiya', null, 10, 1, 0, null, 0, 1, 1, 0, 0, 11],
     ['22222222-2222-4222-8222-222222222212', '11111111-1111-4111-8111-111111111104', 'suzma', 'Suzma', '[]',
       'Milliy taomlarimiz bilan birga tortiladigan yoqimli va mayin suzma.',
-      'Milliy taomlarimiz bilan birga tortiladigan yoqimli va mayin suzma. Salatlar narxi taxminan 10 000 – 15 000 so‘m.',
+      'Milliy taomlarimiz bilan birga tortiladigan yoqimli va mayin suzma. Salatlar narxi taxminan 10 000 – 15 000 söm.',
       '/images/suzma.webp', 'generated_illustration', null, 'estimated_range', 'Narxini aniqlang', '1 porsiya', null, 5, 1, 0, null, 0, 1, 1, 0, 0, 12],
     ['22222222-2222-4222-8222-222222222213', '11111111-1111-4111-8111-111111111104', 'tuzlamalar', 'Tuzlamalar', '[]',
-      'Oshning ta’mini to‘ldiradigan ishtaha ochar tuzlamalar.',
-      'Oshning ta’mini to‘ldiradigan ishtaha ochar tuzlamalar.',
-      '/images/tuzlamalar.webp', 'generated_illustration', 12000, 'fixed', '12 000 so‘m', '1 porsiya', null, 5, 1, 0, null, 1, 1, 1, 0, 0, 13],
+      'Oşning taʼmini töldiradigan iştaha oçar tuzlamalar.',
+      'Oşning taʼmini töldiradigan iştaha oçar tuzlamalar.',
+      '/images/tuzlamalar.webp', 'generated_illustration', 12000, 'fixed', '12 000 söm', '1 porsiya', null, 5, 1, 0, null, 1, 1, 1, 0, 0, 13],
     ['22222222-2222-4222-8222-222222222214', '11111111-1111-4111-8111-111111111104', 'mavsumiy-salatlar', 'Mavsumiy salatlar', '[]',
-      'Mavsumga qarab o‘zgarib turadigan salatlar assortimentidan o‘zingizga yoqqanini tanlang.',
-      'Mavsumga qarab o‘zgarib turadigan salatlar assortimenti.',
-      '/images/mavsumiy-salatlar.webp', 'generated_illustration', 15000, 'fixed', '15 000 so‘m', '1 porsiya', null, 10, 1, 0, null, 1, 1, 1, 0, 0, 14],
+      'Mavsumga qarab özgarib turadigan salatlar assortimentidan özingizga yoqqanini tanlang.',
+      'Mavsumga qarab özgarib turadigan salatlar assortimenti.',
+      '/images/mavsumiy-salatlar.webp', 'generated_illustration', 15000, 'fixed', '15 000 söm', '1 porsiya', null, 10, 1, 0, null, 1, 1, 1, 0, 0, 14],
     // Ichimliklar (9 drinks with exact prices & unique images)
-    ['22222222-2222-4222-8222-222222222221', '11111111-1111-4111-8111-111111111106', 'kok-choy', 'Ko‘k choy (choynak)', '[]',
-      'Xushbo‘y ko‘k choy, issiq osh bilan dasturxon ko‘rki.',
-      'An’anaviy choynakda damlangan ko‘k choy.',
-      '/images/kok-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m', '1 choynak', null, 5, 1, 0, 'Choy', 1, 1, 1, 0, 0, 15],
-    ['22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111106', 'qora-choy', 'Qora choy (choynak)', '[]',
-      'An’anaviy qora choy, issiq choynakda tortiladi.',
-      'Xushbo‘y qora choy, issiq choynakda.',
-      '/images/qora-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m', '1 choynak', null, 5, 1, 0, 'Choy', 1, 1, 1, 0, 0, 16],
-    ['22222222-2222-4222-8222-222222222223', '11111111-1111-4111-8111-111111111106', 'limonli-choy', 'Limonli choy', '[]',
-      'Yangi limon bo‘laklari bilan xushbo‘y choy.',
-      'Limonli issiq choy, choynakda tortiladi.',
-      '/images/limonli-choy.webp', 'generated_illustration', 10000, 'fixed', '10 000 so‘m', '1 choynak', null, 5, 1, 0, 'Choy', 1, 1, 1, 0, 0, 17],
+    ['22222222-2222-4222-8222-222222222221', '11111111-1111-4111-8111-111111111106', 'kok-choy', 'Kök çoy (çoynak)', '[]',
+      'Xuşböy kök çoy, issiq oş bilan dasturxon körki.',
+      'Anʼanaviy çoynakda damlangan kök çoy.',
+      '/images/kok-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 söm', '1 çoynak', null, 5, 1, 0, 'Çoy', 1, 1, 1, 0, 0, 15],
+    ['22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111106', 'qora-choy', 'Qora çoy (çoynak)', '[]',
+      'Anʼanaviy qora çoy, issiq çoynakda tortiladi.',
+      'Xuşböy qora çoy, issiq çoynakda.',
+      '/images/qora-choy.webp', 'generated_illustration', 5000, 'fixed', '5 000 söm', '1 çoynak', null, 5, 1, 0, 'Çoy', 1, 1, 1, 0, 0, 16],
+    ['22222222-2222-4222-8222-222222222223', '11111111-1111-4111-8111-111111111106', 'limonli-choy', 'Limonli çoy', '[]',
+      'Yangi limon bölaklari bilan xuşböy çoy.',
+      'Limonli issiq çoy, çoynakda tortiladi.',
+      '/images/limonli-choy.webp', 'generated_illustration', 10000, 'fixed', '10 000 söm', '1 çoynak', null, 5, 1, 0, 'Çoy', 1, 1, 1, 0, 0, 17],
     ['22222222-2222-4222-8222-222222222224', '11111111-1111-4111-8111-111111111106', 'gazsiz-suv', 'Gazsiz suv (0.5L / 1.5L)', '[]',
-      'Toza ichimlik suvi, 0.5L va 1.5L idishlarda.',
-      'Toza gazsiz ichimlik suvi.',
-      '/images/gazsiz-suv.webp', 'generated_illustration', 5000, 'fixed', '5 000 so‘m', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 18],
-    ['22222222-2222-4222-8222-222222222225', '11111111-1111-4111-8111-111111111106', 'gazli-mineral-suv', 'Gazli mineral suv (Chortoq / Hydrolife)', '[]',
+      'Toza içimlik suvi, 0.5L va 1.5L idişlarda.',
+      'Toza gazsiz içimlik suvi.',
+      '/images/gazsiz-suv.webp', 'generated_illustration', 5000, 'fixed', '5 000 söm', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 18],
+    ['22222222-2222-4222-8222-222222222225', '11111111-1111-4111-8111-111111111106', 'gazli-mineral-suv', 'Gazli mineral suv (Çortoq / Hydrolife)', '[]',
       'Salqin gazli mineral suv, 0.5L va 1.5L hajmlarda.',
-      'Chortoq yoki Hydrolife gazli mineral suvi.',
-      '/images/gazli-suv.webp', 'generated_illustration', 7000, 'fixed', '7 000 so‘m', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 19],
+      'Çortoq yoki Hydrolife gazli mineral suvi.',
+      '/images/gazli-suv.webp', 'generated_illustration', 7000, 'fixed', '7 000 söm', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 19],
     ['22222222-2222-4222-8222-222222222226', '11111111-1111-4111-8111-111111111106', 'gazli-ichimliklar', 'Coca-Cola / Fanta / Sprite (0.5L / 1.5L)', '[]',
-      'Salqin gazli ichimliklar assortimenti.',
+      'Salqin gazli içimliklar assortimenti.',
       'Coca-Cola, Fanta yoki Sprite (0.5L / 1.5L).',
-      '/images/gazli-ichimlik.webp', 'generated_illustration', 10000, 'fixed', '10 000 so‘m', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 20],
+      '/images/gazli-ichimlik.webp', 'generated_illustration', 10000, 'fixed', '10 000 söm', '0.5L / 1.5L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 20],
     ['22222222-2222-4222-8222-222222222227', '11111111-1111-4111-8111-111111111106', 'ayron', 'Ayron (stakan / grafin)', '[]',
-      'Oshni hazm qilishga yordam beruvchi salqin tabiiy ayron.',
+      'Oşni hazm qilişga yordam beruvçi salqin tabiiy ayron.',
       'Stakan yoki grafinda tortiladigan salqin ayron.',
-      '/images/ayron.webp', 'generated_illustration', 8000, 'fixed', '8 000 so‘m', 'Stakan / grafin', null, null, 1, 0, 'Tabiiy', 1, 1, 1, 0, 0, 21],
-    ['22222222-2222-4222-8222-222222222228', '11111111-1111-4111-8111-111111111106', 'uy-kompoti', 'Uy kompoti (quruq meva / olcha)', '[]',
-      'Quruq mevalar va olchadan tayyorlangan uy kompoti.',
-      'Quruq meva yoki olchadan tayyorlangan mazali uy kompoti.',
-      '/images/kompot.webp', 'generated_illustration', 18000, 'fixed', '18 000 so‘m', '1 grafin', null, null, 1, 0, 'Tabiiy', 1, 1, 1, 0, 0, 22],
-    ['22222222-2222-4222-8222-222222222229', '11111111-1111-4111-8111-111111111106', 'tabiiy-sharbat', 'Tabiiy sharbat (1L)', '[]',
-      'Turli mevalardan tabiiy sharbat, 1 litrlik qadoqda.',
-      '1 litrlik tabiiy meva sharbati.',
-      '/images/sharbat.webp', 'generated_illustration', 16000, 'fixed', '16 000 so‘m', '1L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 23],
+      '/images/ayron.webp', 'generated_illustration', 8000, 'fixed', '8 000 söm', 'Stakan / grafin', null, null, 1, 0, 'Tabiiy', 1, 1, 1, 0, 0, 21],
+    ['22222222-2222-4222-8222-222222222228', '11111111-1111-4111-8111-111111111106', 'uy-kompoti', 'Uy kompoti (quruq meva / olça)', '[]',
+      'Quruq mevalar va olçadan tayyorlangan uy kompoti.',
+      'Quruq meva yoki olçadan tayyorlangan mazali uy kompoti.',
+      '/images/kompot.webp', 'generated_illustration', 18000, 'fixed', '18 000 söm', '1 grafin', null, null, 1, 0, 'Tabiiy', 1, 1, 1, 0, 0, 22],
+    ['22222222-2222-4222-8222-222222222229', '11111111-1111-4111-8111-111111111106', 'tabiiy-sharbat', 'Tabiiy şarbat (1L)', '[]',
+      'Turli mevalardan tabiiy şarbat, 1 litrlik qadoqda.',
+      '1 litrlik tabiiy meva şarbati.',
+      '/images/sharbat.webp', 'generated_illustration', 16000, 'fixed', '16 000 söm', '1L', null, null, 1, 0, null, 1, 1, 1, 0, 0, 23],
     // Candidates
-    ['22222222-2222-4222-8222-222222222215', '11111111-1111-4111-8111-111111111102', 'sariyogda-tayyorlangan-xoroz', 'Sariyog‘da tayyorlangan xo‘roz', '[]',
-      'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanishi kutilmoqda.',
+    ['22222222-2222-4222-8222-222222222215', '11111111-1111-4111-8111-111111111102', 'sariyogda-tayyorlangan-xoroz', 'Sariyoğda tayyorlangan xöroz', '[]',
+      'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanişi kutilmoqda.',
       null, '/images/yurt-xorozi.webp', 'temporary_placeholder', null, 'on_request', 'Tasdiqlanmagan', 'Aniqlanmagan', null, null, 0, 0, 'Qoralama', 0, 0, 0, 1, 1, 15],
-    ['22222222-2222-4222-8222-222222222216', '11111111-1111-4111-8111-111111111102', 'sulgun-yovvoyi-xoroz', 'Sulg‘un — yovvoyi xo‘roz', '[]',
-      'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanishi kutilmoqda.',
+    ['22222222-2222-4222-8222-222222222216', '11111111-1111-4111-8111-111111111102', 'sulgun-yovvoyi-xoroz', 'Sulğun — yovvoyi xöroz', '[]',
+      'Instagram sahifasida kuzatilgan maxsus taom nomzodi. Ega tomonidan narx va mavjudlik tasdiqlanişi kutilmoqda.',
       null, '/images/yurt-xorozi.webp', 'temporary_placeholder', null, 'on_request', 'Tasdiqlanmagan', 'Aniqlanmagan', null, null, 0, 0, 'Qoralama', 0, 0, 0, 1, 1, 16],
   ];
 
@@ -591,7 +551,7 @@ function seedSqliteData(db: DatabaseSyncType) {
     INSERT OR IGNORE INTO product_variants (id, product_id, label_uz, unit_uz, price_uzs, price_display_uz, servings_count, online_order_enabled, is_available, is_default, display_order)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  insertVar.run('33333333-3333-4333-8333-333333333301', '22222222-2222-4222-8222-222222222202', '1 kg (Tasdiqlangan)', '1 kg', 420000, '420 000 so‘m', 8, 1, 1, 1, 1);
+  insertVar.run('33333333-3333-4333-8333-333333333301', '22222222-2222-4222-8222-222222222202', '1 kg (Tasdiqlangan)', '1 kg', 420000, '420 000 söm', 8, 1, 1, 1, 1);
   insertVar.run('33333333-3333-4333-8333-333333333302', '22222222-2222-4222-8222-222222222202', '0,5 kg', '0,5 kg', null, 'Narxini telefon orqali aniqlang', null, 0, 1, 0, 2);
   insertVar.run('33333333-3333-4333-8333-333333333303', '22222222-2222-4222-8222-222222222202', '1 porsiya', '1 porsiya', null, 'Narxini telefon orqali aniqlang', 1, 0, 1, 0, 3);
   insertVar.run('33333333-3333-4333-8333-333333333304', '22222222-2222-4222-8222-222222222205', 'Porsiya', '1 porsiya', null, 'Buyurtma asosida', 1, 0, 1, 1, 1);
@@ -600,40 +560,40 @@ function seedSqliteData(db: DatabaseSyncType) {
   const insertZone = db.prepare(
     'INSERT OR IGNORE INTO delivery_zones (id, name_uz, estimated_minutes, fee_uzs, fee_note_uz, is_active, display_order) VALUES (?, ?, ?, ?, ?, 1, ?)'
   );
-  insertZone.run('44444444-4444-4444-8444-444444444401', 'Urganch shahri', null, null, 'Yetkazib berish narxi operator bilan kelishiladi.', 1);
-  insertZone.run('44444444-4444-4444-8444-444444444402', 'Urganch tumani va atrof hududlar', null, null, 'Yetkazib berish narxi va vaqti operator bilan kelishiladi.', 2);
+  insertZone.run('44444444-4444-4444-8444-444444444401', 'Urganç şahri', null, null, 'Yetkazib beriş narxi operator bilan kelişiladi.', 1);
+  insertZone.run('44444444-4444-4444-8444-444444444402', 'Urganç tumani va atrof hududlar', null, null, 'Yetkazib beriş narxi va vaqti operator bilan kelişiladi.', 2);
 
   const insertGal = db.prepare(
     'INSERT OR IGNORE INTO gallery_assets (id, title_uz, caption_uz, media_type, media_url, source_type, aspect_ratio, is_published, display_order) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
   );
-  insertGal.run('55555555-5555-4555-8555-555555555501', 'Haqiqiy Xorazm zig‘ir oshi', 'Xushbo‘y zig‘ir yog‘i va dona-dona guruch uyg‘unligi', 'image', '/images/zigir-osh.webp', 'generated_illustration', 'landscape', 1);
-  insertGal.run('55555555-5555-4555-8555-555555555502', 'Qozon boshidagi mahorat', 'Har bir qozon alohida mehr bilan damlanadi', 'image', '/images/osh-ustasi-kazan.webp', 'generated_illustration', 'portrait', 2);
-  insertGal.run('55555555-5555-4555-8555-555555555503', 'Devzira palov laganda', '8 kishilik oilaviy va do‘stlar davrasi uchun', 'image', '/images/devzira-palov.webp', 'generated_illustration', 'square', 3);
-  insertGal.run('55555555-5555-4555-8555-555555555504', 'Katta qozonda marosim oshi', 'To‘y va ziyofatlar uchun maxsus tayyorlanish', 'image', '/images/toy-oshi-kazan.webp', 'generated_illustration', 'landscape', 4);
-  insertGal.run('55555555-5555-4555-8555-555555555505', 'Chust oshi qozonda', 'Vodiydan Urganch dasturxoniga', 'image', '/images/chust-oshi.webp', 'generated_illustration', 'square', 5);
-  insertGal.run('55555555-5555-4555-8555-555555555506', 'Mehmondo‘st dasturxon', 'Urganch Zig‘ir Oshi Markazi muhiti', 'image', '/images/dasturxon-joy.webp', 'generated_illustration', 'landscape', 6);
+  insertGal.run('55555555-5555-4555-8555-555555555501', 'Haqiqiy Xorazm ziğir oşi', 'Xuşböy ziğir yoği va dona-dona guruç uyğunligi', 'image', '/images/zigir-osh.webp', 'generated_illustration', 'landscape', 1);
+  insertGal.run('55555555-5555-4555-8555-555555555502', 'Qozon boşidagi mahorat', 'Har bir qozon alohida mehr bilan damlanadi', 'image', '/images/osh-ustasi-kazan.webp', 'generated_illustration', 'portrait', 2);
+  insertGal.run('55555555-5555-4555-8555-555555555503', 'Devzira palov laganda', '8 kişilik oilaviy va döstlar davrasi uçun', 'image', '/images/devzira-palov.webp', 'generated_illustration', 'square', 3);
+  insertGal.run('55555555-5555-4555-8555-555555555504', 'Katta qozonda marosim oşi', 'Töy va ziyofatlar uçun maxsus tayyorlaniş', 'image', '/images/toy-oshi-kazan.webp', 'generated_illustration', 'landscape', 4);
+  insertGal.run('55555555-5555-4555-8555-555555555505', 'Çust oşi qozonda', 'Vodiydan Urganç dasturxoniga', 'image', '/images/chust-oshi.webp', 'generated_illustration', 'square', 5);
+  insertGal.run('55555555-5555-4555-8555-555555555506', 'Mehmondöst dasturxon', 'Urganç Ziğir Oşi Markazi muhiti', 'image', '/images/dasturxon-joy.webp', 'generated_illustration', 'landscape', 6);
 
   const insertTest = db.prepare(
     'INSERT OR IGNORE INTO testimonials (id, author_label_uz, quote_uz, source_label_uz, is_approved, display_order) VALUES (?, ?, ?, ?, 1, ?)'
   );
-  insertTest.run('66666666-6666-4666-8666-666666666601', 'Mijoz fikri', 'Palovga gap yo‘q, hammaning palovidan zo‘r, haqiqiy zig‘ir osh shu yerda!', 'Mijoz fikri', 1);
-  insertTest.run('66666666-6666-4666-8666-666666666602', 'Mijoz fikri', 'Dim zo‘r palov, chiqonlarimiz bilan borib yeymiz hamisha, juda zo‘r!', 'Mijoz fikri', 2);
+  insertTest.run('66666666-6666-4666-8666-666666666601', 'Mijoz fikri', 'Palovga gap yöq, hammaning palovidan zör, haqiqiy ziğir oş şu yerda!', 'Mijoz fikri', 1);
+  insertTest.run('66666666-6666-4666-8666-666666666602', 'Mijoz fikri', 'Dim zör palov, çiqonlarimiz bilan borib yeymiz hamişa, juda zör!', 'Mijoz fikri', 2);
 
   const insertFaq = db.prepare(
     'INSERT OR IGNORE INTO faq_items (id, question_uz, answer_uz, is_published, display_order) VALUES (?, ?, ?, 1, ?)'
   );
   const faqs = [
-    ['77777777-7777-4777-8777-777777777701', 'Osh qancha vaqtda tayyor bo‘ladi?', 'Buyurtma asosidagi oshlarimiz 40 daqiqada tayyorlanadi. Katta marosimlar va maxsus taomlar uchun tayyorlanish vaqtini oldindan kelishib olamiz.', 1],
-    ['77777777-7777-4777-8777-777777777702', 'Zig‘ir oshning bir porsiyasi qancha?', 'Zig‘ir oshning bir porsiyasi 30 000 so‘m.', 2],
-    ['77777777-7777-4777-8777-777777777703', 'Bir kilogramm osh necha kishiga yetadi?', 'Devzira palov, Chust oshi va Lazer palovning 1 kilogrammlik buyurtmasi 8 kishiga mo‘ljallangan.', 3],
-    ['77777777-7777-4777-8777-777777777704', 'Yarim kilogramm osh buyurtma qilish mumkinmi?', 'Devzira palovning yarim kilogrammlik va porsiyali variantlari mavjud. Narxini +998 (97) 513-01-48 raqami orqali aniqlashtiring.', 4],
-    ['77777777-7777-4777-8777-777777777705', 'Yetkazib berish xizmati bormi?', 'Ha, yetkazib berish xizmati mavjud. Hududingiz, yetkazib berish narxi va vaqtini +998 (77) 736-08-88 raqami orqali aniqlashtiring.', 5],
-    ['77777777-7777-4777-8777-777777777706', 'Oshni olib ketish mumkinmi?', 'Ha, buyurtmangizni oldindan kelishib, osh markazimizdan olib ketishingiz mumkin.', 6],
-    ['77777777-7777-4777-8777-777777777707', 'To‘y va marosimlarga osh tayyorlaysizmi?', 'Ha, katta qozonlarda marosimlar uchun osh tayyorlaymiz. Mehmonlar soni va narxni oldindan kelishib olamiz.', 7],
-    ['77777777-7777-4777-8777-777777777708', 'Joy band qilish mumkinmi?', 'Ha, joy band qilish uchun +998 (97) 513-01-48 raqamiga qo‘ng‘iroq qiling.', 8],
-    ['77777777-7777-4777-8777-777777777709', 'Qayerda joylashgansiz?', 'Urganch, Shermatlar mahallasi, Mirishkorlar 5-berk ko‘chasi, 13. Eski mashina bozori ro‘parasida joylashganmiz.', 9],
-    ['77777777-7777-4777-8777-777777777710', 'Ish vaqtingiz qanday?', 'Har kuni soat 08:30 dan 22:30 gacha ishlaymiz.', 10],
-    ['77777777-7777-4777-8777-777777777711', 'Maxsus taomlar narxini qanday bilsam bo‘ladi?', 'Maxsus taomlar va kelishilgan narxdagi buyurtmalar uchun +998 (97) 513-01-48 raqami orqali bog‘laning.', 11],
+    ['77777777-7777-4777-8777-777777777701', 'Oş qança vaqtda tayyor böladi?', 'Buyurtma asosidagi oşlarimiz 40 daqiqada tayyorlanadi. Katta marosimlar va maxsus taomlar uçun tayyorlaniş vaqtini oldindan kelişib olamiz.', 1],
+    ['77777777-7777-4777-8777-777777777702', 'Ziğir oşning bir porsiyasi qança?', 'Ziğir oşning bir porsiyasi 30 000 söm.', 2],
+    ['77777777-7777-4777-8777-777777777703', 'Bir kilogramm oş neça kişiga yetadi?', 'Devzira palov, Çust oşi va Lazer palovning 1 kilogrammlik buyurtmasi 8 kişiga möljallangan.', 3],
+    ['77777777-7777-4777-8777-777777777704', 'Yarim kilogramm oş buyurtma qiliş mumkinmi?', 'Devzira palovning yarim kilogrammlik va porsiyali variantlari mavjud. Narxini +998 (97) 513-01-48 raqami orqali aniqlaştiring.', 4],
+    ['77777777-7777-4777-8777-777777777705', 'Yetkazib beriş xizmati bormi?', 'Ha, yetkazib beriş xizmati mavjud. Hududingiz, yetkazib beriş narxi va vaqtini +998 (77) 736-08-88 raqami orqali aniqlaştiring.', 5],
+    ['77777777-7777-4777-8777-777777777706', 'Oşni olib ketiş mumkinmi?', 'Ha, buyurtmangizni oldindan kelişib, oş markazimizdan olib ketişingiz mumkin.', 6],
+    ['77777777-7777-4777-8777-777777777707', 'Töy va marosimlarga oş tayyorlaysizmi?', 'Ha, katta qozonlarda marosimlar uçun oş tayyorlaymiz. Mehmonlar soni va narxni oldindan kelişib olamiz.', 7],
+    ['77777777-7777-4777-8777-777777777708', 'Joy band qiliş mumkinmi?', 'Ha, joy band qiliş uçun +998 (97) 513-01-48 raqamiga qönğiroq qiling.', 8],
+    ['77777777-7777-4777-8777-777777777709', 'Qayerda joylashgansiz?', 'Urganç, Şermatlar mahallasi, Mirişkorlar 5-berk köçasi, 13. Eski maşina bozori röparasida joylaşganmiz.', 9],
+    ['77777777-7777-4777-8777-777777777710', 'Iş vaqtingiz qanday?', 'Har kuni soat 08:30 dan 22:30 gaça işlaymiz.', 10],
+    ['77777777-7777-4777-8777-777777777711', 'Maxsus taomlar narxini qanday bilsam böladi?', 'Maxsus taomlar va kelişilgan narxdagi buyurtmalar uçun +998 (97) 513-01-48 raqami orqali boğlaning.', 11],
   ] as const;
   for (const f of faqs) {
     insertFaq.run(f[0], f[1], f[2], f[3]);

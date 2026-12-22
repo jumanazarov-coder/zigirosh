@@ -8,17 +8,17 @@ import { formatUzs } from '@/lib/format';
 type TabKey = 'products' | 'drafts' | 'categories';
 
 const PRESET_DISH_IMAGES = [
-  { label: 'Zig‘ir osh', url: '/images/zigir-osh.webp' },
+  { label: 'Ziğir oş', url: '/images/zigir-osh.webp' },
   { label: 'Devzira palov', url: '/images/devzira-palov.webp' },
-  { label: 'Chust oshi', url: '/images/chust-oshi.webp' },
+  { label: 'Çust oşi', url: '/images/chust-oshi.webp' },
   { label: 'Lazer palov', url: '/images/lazer-palov.webp' },
   { label: 'Suzma palov', url: '/images/suzma-palov.webp' },
-  { label: 'Achchiq osh', url: '/images/achchiq-osh.webp' },
-  { label: 'Toshkent oshi', url: '/images/toshkent-oshi.webp' },
-  { label: 'To‘y oshi', url: '/images/toy-oshi.webp' },
-  { label: 'Jizli xo‘roz', url: '/images/jizli-xoroz.webp' },
-  { label: 'Shappik xo‘roz', url: '/images/shappik-xoroz.webp' },
-  { label: 'Achichuk', url: '/images/achichuk.webp' },
+  { label: 'Aççiq oş', url: '/images/achchiq-osh.webp' },
+  { label: 'Toşkent oşi', url: '/images/toshkent-oshi.webp' },
+  { label: 'Töy oşi', url: '/images/toy-oshi.webp' },
+  { label: 'Jizli xöroz', url: '/images/jizli-xoroz.webp' },
+  { label: 'Şappik xöroz', url: '/images/shappik-xoroz.webp' },
+  { label: 'Açiq-çuçuk', url: '/images/achichuk.webp' },
   { label: 'Suzma', url: '/images/suzma.webp' },
   { label: 'Tuzlamalar', url: '/images/tuzlamalar.webp' },
   { label: 'Mavsumiy salatlar', url: '/images/mavsumiy-salatlar.webp' },
@@ -27,10 +27,10 @@ const PRESET_DISH_IMAGES = [
 async function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Faylni o‘qib bo‘lmadi.'));
+    reader.onerror = () => reject(new Error('Faylni öqib bölmadi.'));
     reader.onload = () => {
       const img = new window.Image();
-      img.onerror = () => reject(new Error('Rasm formati noto‘g‘ri.'));
+      img.onerror = () => reject(new Error('Rasm formati notöğri.'));
       img.onload = () => {
         const maxWidth = 800;
         const scale = img.width > maxWidth ? maxWidth / img.width : 1;
@@ -41,7 +41,7 @@ async function compressImageToDataUrl(file: File): Promise<string> {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          reject(new Error('Canvas ishlamadi.'));
+          reject(new Error('Canvas işlamadi.'));
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
@@ -102,7 +102,7 @@ export function ProductsAdminClient({
     });
     if (res.ok) {
       setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-      showToast('Taom ma’lumoti saqlandi.');
+      showToast('Taom maʼlumoti saqlandi.');
     }
   };
 
@@ -136,7 +136,7 @@ export function ProductsAdminClient({
       setFormImageUrl(compressed);
       showToast('Rasm tayyorlandi.');
     } catch {
-      showToast('Rasmni qayta ishlashda xatolik yuz berdi.');
+      showToast('Rasmni qayta işlaşda xatolik yuz berdi.');
     }
   };
 
@@ -172,7 +172,7 @@ export function ProductsAdminClient({
             setProducts((prev) => [...prev, data.product]);
           }
           setModalMode(null);
-          showToast('Yangi taom qo‘shildi.');
+          showToast('Yangi taom qöşildi.');
         }
       } else if (modalMode === 'edit' && editingId) {
         const patch: Partial<Product> = {
@@ -215,7 +215,7 @@ export function ProductsAdminClient({
         },
       ]);
       setNewCatName('');
-      showToast('Kategoriya qo‘shildi.');
+      showToast('Kategoriya qöşildi.');
     }
   };
 
@@ -223,7 +223,7 @@ export function ProductsAdminClient({
     <div className="space-y-3">
       {list.length === 0 ? (
         <div className="rounded-2xl border border-[#D4A017]/20 bg-[#161311] p-8 text-center text-sm text-[#D5C6B1]">
-          Bu bo‘limda taomlar yo‘q.
+          Bu bölimda taomlar yöq.
         </div>
       ) : (
         list.map((p) => (
@@ -299,7 +299,7 @@ export function ProductsAdminClient({
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#D4A017]/15 px-4 py-2 text-xs font-bold text-[#F5C144] hover:bg-[#D4A017]/25"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                <span>Tahrirlash</span>
+                <span>Tahrirlaş</span>
               </button>
 
               <button
@@ -312,7 +312,7 @@ export function ProductsAdminClient({
                 }
                 className="min-h-[44px] rounded-full border border-[#D4A017]/30 px-4 py-2 text-xs font-semibold text-[#FAF6F0] hover:border-[#D4A017]"
               >
-                {p.is_published ? 'Qoralamaga olish' : 'Chop etish'}
+                {p.is_published ? 'Qoralamaga oliş' : 'Çop etiş'}
               </button>
             </div>
           </div>
@@ -399,7 +399,7 @@ export function ProductsAdminClient({
               type="submit"
               className="min-h-[44px] rounded-xl bg-[#D4A017] px-6 text-sm font-bold text-[#0B0A09]"
             >
-              Qo‘shish
+              Qöşiş
             </button>
           </form>
 
@@ -435,11 +435,11 @@ export function ProductsAdminClient({
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display-serif text-xl font-bold text-[#FAF6F0]">
-                {modalMode === 'add' ? 'Yangi taom qo‘shish' : 'Taomni tahrirlash'}
+                {modalMode === 'add' ? 'Yangi taom qöşiş' : 'Taomni tahrirlaş'}
               </h2>
               <button
                 type="button"
-                aria-label="Yopish"
+                aria-label="Yopiş"
                 onClick={() => setModalMode(null)}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/30 text-[#D5C6B1]"
               >
@@ -459,7 +459,7 @@ export function ProductsAdminClient({
                 <div className="flex flex-1 flex-col gap-2">
                   <label className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D4A017]/40 bg-[#161311] px-3 text-xs font-bold text-[#F5C144] hover:border-[#D4A017]">
                     <ImagePlus className="h-4 w-4" />
-                    <span>Qurilmadan rasm yuklash</span>
+                    <span>Qurilmadan rasm yuklaş</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -524,14 +524,14 @@ export function ProductsAdminClient({
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
-                placeholder="Narxi (so‘m)"
+                placeholder="Narxi (söm)"
                 value={formPrice}
                 onChange={(e) => setFormPrice(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
               />
               <input
                 type="text"
-                placeholder="O‘lchov birligi"
+                placeholder="Ölçov birligi"
                 value={formUnit}
                 onChange={(e) => setFormUnit(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-sm"
@@ -543,14 +543,14 @@ export function ProductsAdminClient({
                 onClick={() => setModalMode(null)}
                 className="min-h-[44px] rounded-full border border-[#D4A017]/30 px-5 py-2 text-xs font-semibold"
               >
-                Bekor qilish
+                Bekor qiliş
               </button>
               <button
                 type="submit"
                 disabled={saving}
                 className="min-h-[44px] rounded-full bg-[#D4A017] px-5 py-2 text-xs font-bold text-[#0B0A09] disabled:opacity-60"
               >
-                {saving ? 'Saqlanmoqda...' : 'Saqlash'}
+                {saving ? 'Saqlanmoqda...' : 'Saqlaş'}
               </button>
             </div>
           </form>

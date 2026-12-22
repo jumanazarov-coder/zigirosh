@@ -13,7 +13,7 @@ import { ProductsAdminClient } from '@/components/admin/ProductsAdminClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Taomlar | Boshqaruv paneli',
+  title: 'Taomlar | Boşqaruv paneli',
   robots: { index: false, follow: false },
 };
 

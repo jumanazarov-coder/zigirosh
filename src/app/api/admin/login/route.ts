@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
     if (!checkRateLimit(`admin-login:${ip}`, 10, 60_000)) {
       return NextResponse.json(
-        { error: 'Juda ko‘p urinish. Bir daqiqadan so‘ng qayta urinib ko‘ring.' },
+        { error: 'Juda köp uriniş. Bir daqiqadan söng qayta urinib köring.' },
         { status: 429 }
       );
     }
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
 
     const session = await authenticateAdmin(email, password);
     if (!session) {
-      return NextResponse.json({ error: 'Email yoki parol noto‘g‘ri.' }, { status: 401 });
+      return NextResponse.json({ error: 'Email yoki parol notöğri.' }, { status: 401 });
     }
 
     await setAdminSessionCookie(session, req);
@@ -38,6 +38,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch {
-    return NextResponse.json({ error: 'Kirishda xatolik yuz berdi.' }, { status: 500 });
+    return NextResponse.json({ error: 'Kirişda xatolik yuz berdi.' }, { status: 500 });
   }
 }

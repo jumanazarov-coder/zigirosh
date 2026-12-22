@@ -132,11 +132,11 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 BIZNING MENYU
               </span>
               <h2 className="mt-2 font-editorial text-3xl leading-tight font-bold text-[#FFF8ED] sm:text-5xl">
-                Ko‘nglingiz qaysi oshni tusayapti?
+                Könglingiz qaysi oşni tusayapti?
               </h2>
               <p className="mt-3 max-w-2xl text-base text-[#D5C6B1]">
-                Xushbo‘y zig‘ir oshidan tortib, Vodiy Chust oshigacha. O‘zingizga yoqqan taomni
-                tanlang, qolganini bizga qo‘yib bering.
+                Xuşböy ziğir oşidan tortib, Vodiy Çust oşigaça — har biri Xorazm mehri bilan,
+                dim mazali tayyorlanadi. Özingizga yoqqan taomni tanlang, qolganini bizga qöyib bering.
               </p>
             </div>
 
@@ -150,8 +150,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Taom qidirish..."
-                aria-label="Taom qidirish"
+                placeholder="Taom qidiriş..."
+                aria-label="Taom qidiriş"
                 className="h-12 w-full rounded-full border border-[#8C642F]/50 bg-[#19140F] pr-4 pl-10 text-sm text-[#FFF8ED] placeholder:text-[#D5C6B1]/60 focus:border-[#D9A441] focus:outline-none"
               />
             </div>
@@ -169,7 +169,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
               aria-selected={selectedCategoryId === 'all'}
               onClick={() => {
                 setSelectedCategoryId('all');
-                trackEvent('category_view', { category: 'Barcha taomlar' });
+                trackEvent('category_view', { category: 'Barça taomlar' });
               }}
               className={`min-h-[44px] shrink-0 rounded-full px-5 py-2 text-sm font-semibold transition-all ${
                 selectedCategoryId === 'all'
@@ -177,7 +177,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   : 'border border-[#8C642F]/40 bg-[#19140F] text-[#D5C6B1] hover:border-[#D9A441]/70 hover:text-[#FFF8ED]'
               }`}
             >
-              Barcha taomlar
+              Barça taomlar
             </button>
             {categories.map((cat) => (
               <button
@@ -207,7 +207,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
             <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#8C642F]/40 bg-[#19140F] p-4 text-sm text-[#D5C6B1]">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]" aria-hidden="true" />
               <p>
-                Salatlar narxi taxminan 10 000 – 15 000 so‘m. Aniq narxni buyurtma vaqtida bilib oling.
+                Salatlar narxi taxminan 10 000 – 15 000 söm. Aniq narxni buyurtma vaqtida bilib oling.
               </p>
             </div>
           )}
@@ -224,7 +224,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 }}
                 className="mt-4 rounded-full border border-[#D9A441]/60 px-5 py-2.5 text-sm font-semibold text-[#F4C76B] hover:bg-[#D9A441]/10"
               >
-                Barcha taomlarni ko‘rish
+                Barça taomlarni köriş
               </button>
             </div>
           ) : (
@@ -237,10 +237,10 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
 
                 const phoneCtaLabel =
                   product.slug === 'toy-oshi'
-                    ? 'Maslahat olish'
+                    ? 'Maslahat oliş'
                     : product.price_type === 'on_request' && product.slug !== 'achchiq-osh'
-                      ? 'Narxini bilish'
-                      : 'Buyurtma berish';
+                      ? 'Narxini biliş'
+                      : 'Buyurtma beriş';
 
                 return (
                   <article
@@ -274,7 +274,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       )}
                       {!product.is_available && (
                         <span className="absolute top-3 right-3 rounded-full bg-rose-950/90 px-3 py-1 text-xs font-semibold text-rose-200">
-                          Hozircha mavjud emas
+                          Hozirça mavjud emas
                         </span>
                       )}
                     </button>
@@ -312,7 +312,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                             </p>
                             <p className="text-xs text-[#D5C6B1]">
                               {product.measurement_unit_uz}
-                              {product.servings_count ? ` • ${product.servings_count} kishilik` : ''}
+                              {product.servings_count ? ` • ${product.servings_count} kişilik` : ''}
                             </p>
                           </div>
                           <button
@@ -329,7 +329,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                             if (!product.is_available) {
                               return (
                                 <span className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#8C642F]/30 bg-[#19140F] text-sm font-medium text-[#D5C6B1]/70">
-                                  Bu taom hozircha mavjud emas
+                                  Bu taom hozirça mavjud emas
                                 </span>
                               );
                             }
@@ -344,7 +344,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                                 <div className="flex min-h-[44px] w-full items-center justify-between rounded-full border border-[#D4A017] bg-[#161311] px-2 text-[#F5C144]">
                                   <button
                                     type="button"
-                                    aria-label={`${product.name_uz} sonini kamaytirish`}
+                                    aria-label={`${product.name_uz} sonini kamaytiriş`}
                                     onClick={() => updateQuantity(inCart.key, inCart.quantity - 1)}
                                     className="flex h-9 w-9 items-center justify-center rounded-full text-[#F5C144] transition-colors hover:bg-[#D4A017]/20"
                                   >
@@ -355,7 +355,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                                   </span>
                                   <button
                                     type="button"
-                                    aria-label={`${product.name_uz} sonini ko‘paytirish`}
+                                    aria-label={`${product.name_uz} sonini köpaytiriş`}
                                     onClick={() => updateQuantity(inCart.key, inCart.quantity + 1)}
                                     className="flex h-9 w-9 items-center justify-center rounded-full text-[#F5C144] transition-colors hover:bg-[#D4A017]/20"
                                   >
@@ -375,8 +375,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                                   <span>
                                     {product.variants && product.variants.length > 0
-                                      ? 'Savatga qo‘shish'
-                                      : 'Savatga qo‘shish'}
+                                      ? 'Savatga qöşiş'
+                                      : 'Savatga qöşiş'}
                                   </span>
                                 </button>
                               );
@@ -415,14 +415,14 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="min-w-0 lg:col-span-5">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D9A441]">
-                OILA VA DO‘STLAR DAVRASI UCHUN
+                OILA VA DÖSTLAR DAVRASI UÇUN
               </span>
               <h2 className="mt-2 font-editorial text-3xl leading-tight font-bold text-[#FFF8ED] sm:text-5xl">
-                Bir lagan osh, bir dasturxon mehr.
+                Bir lagan oş, bir dasturxon mehr.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#D5C6B1]">
-                Mehmon kutyapsizmi yoki yaqinlaringiz bilan dasturxon atrofida jam bo‘lmoqchimisiz?
-                Kilogrammlik oshlarimizdan o‘zingizga mosini tanlang.
+                Mehmon kutyapsizmi yoki yaqinlaringiz bilan dasturxon atrofida jam bölmoqçimisiz?
+                Kilogrammlik oşlarimizdan özingizga mosini tanlang.
               </p>
 
               {/* Serving Calculator */}
@@ -430,11 +430,11 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 <div className="flex items-center gap-2.5">
                   <Users className="h-5 w-5 text-[#D9A441]" aria-hidden="true" />
                   <h3 className="font-display-serif text-xl font-bold text-[#FFF8ED]">
-                    Necha kishilik osh kerak?
+                    Neça kişilik oş kerak?
                   </h3>
                 </div>
                 <p className="mt-1.5 text-xs text-[#D5C6B1]">
-                  Devzira palov, Chust oshi va Lazer palovning 1 kg buyurtmasi 8 kishiga mo‘ljallangan.
+                  Devzira palov, Çust oşi va Lazer palovning 1 kg buyurtmasi 8 kişiga möljallangan.
                 </p>
 
                 <div className="mt-4 flex items-center gap-3">
@@ -450,7 +450,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                     onChange={(e) => setGuestCount(Math.max(1, Number(e.target.value) || 1))}
                     className="h-11 w-24 rounded-xl border border-[#8C642F]/60 bg-[#19140F] px-3 text-center text-base font-bold text-[#F4C76B] focus:border-[#D9A441] focus:outline-none"
                   />
-                  <span className="text-sm text-[#D5C6B1]">kishi</span>
+                  <span className="text-sm text-[#D5C6B1]">kişi</span>
                 </div>
 
                 <div className="mt-4 rounded-2xl border border-[#8C642F]/30 bg-[#19140F] p-4">
@@ -462,8 +462,8 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   </p>
                   {!isExactWholeKg && (
                     <p className="mt-1.5 text-xs text-[#D5C6B1]">
-                      Onlayn buyurtmada faqat 1 kg (8 kishilik) variant narxi tasdiqlangan. Aniq miqdor
-                      va narxni kelishish uchun qo‘ng‘iroq qiling.
+                      Onlayn buyurtmada faqat 1 kg (8 kişilik) variant narxi tasdiqlangan. Aniq miqdor
+                      va narxni kelişiş uçun qönğiroq qiling.
                     </p>
                   )}
                   <a
@@ -471,7 +471,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                     className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#D9A441]/15 px-4 py-2 text-sm font-semibold text-[#F4C76B] hover:bg-[#D9A441]/25"
                   >
                     <Phone className="h-4 w-4" aria-hidden="true" />
-                    <span>Maslahat olish</span>
+                    <span>Maslahat oliş</span>
                   </a>
                 </div>
               </div>
@@ -497,7 +497,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                     <h3 className="font-display-serif text-lg font-bold text-[#FFF8ED]">
                       {gp.name_uz}
                     </h3>
-                    <p className="mt-1 text-xs text-[#D5C6B1]">1 kg / 8 kishilik</p>
+                    <p className="mt-1 text-xs text-[#D5C6B1]">1 kg / 8 kişilik</p>
                     <p className="mt-3 text-xl font-extrabold text-[#F4C76B]">
                       {gp.price_uzs ? formatUzs(gp.price_uzs) : gp.price_display_uz}
                     </p>
@@ -507,7 +507,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#D9A441] px-4 py-2.5 text-sm font-bold text-[#0C0B09] transition-colors hover:bg-[#F4C76B]"
                     >
                       <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                      <span>Savatga qo‘shish</span>
+                      <span>Savatga qöşiş</span>
                     </button>
                   </div>
                 </div>
@@ -544,7 +544,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
               <button
                 type="button"
                 onClick={() => setActiveProduct(null)}
-                aria-label="Yopish"
+                aria-label="Yopiş"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#8C642F]/40 text-[#D5C6B1] hover:text-[#FFF8ED]"
               >
                 <X className="h-5 w-5" />
@@ -618,7 +618,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 if (!activeProduct.is_available) {
                   return (
                     <p className="text-center text-sm font-medium text-rose-300">
-                      Bu taom hozircha mavjud emas.
+                      Bu taom hozirça mavjud emas.
                     </p>
                   );
                 }
@@ -636,7 +636,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       <div className="flex items-center gap-3">
                         <button
                           type="button"
-                          aria-label="Kamaytirish"
+                          aria-label="Kamaytiriş"
                           onClick={() => setModalQty((q) => Math.max(1, q - 1))}
                           className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#261C14] text-[#FFF8ED]"
                         >
@@ -647,7 +647,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                         </span>
                         <button
                           type="button"
-                          aria-label="Ko‘paytirish"
+                          aria-label="Köpaytiriş"
                           onClick={() => setModalQty((q) => Math.min(50, q + 1))}
                           className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#261C14] text-[#FFF8ED]"
                         >
@@ -673,7 +673,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                         className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#0C0B09] hover:bg-[#F4C76B]"
                       >
                         <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                        <span>Savatga qo‘shish — {formatUzs(unitPrice * modalQty)}</span>
+                        <span>Savatga qöşiş — {formatUzs(unitPrice * modalQty)}</span>
                       </button>
                     </div>
                   );

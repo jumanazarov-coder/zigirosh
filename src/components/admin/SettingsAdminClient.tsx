@@ -68,8 +68,8 @@ export function SettingsAdminClient({
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
         {(
           [
-            { key: 'delivery', label: 'Yetkazib berish zonalari' },
-            { key: 'contact', label: 'Aloqa va ish vaqti' },
+            { key: 'delivery', label: 'Yetkazib beriş zonalari' },
+            { key: 'contact', label: 'Aloqa va iş vaqti' },
             { key: 'staff', label: 'Xodimlar va ruxsatlar' },
           ] as const
         ).map((t) => (
@@ -102,7 +102,7 @@ export function SettingsAdminClient({
                     {z.name_uz}
                   </h3>
                   <span className="rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-300">
-                    {z.is_active ? 'Faol' : 'O‘chirilgan'}
+                    {z.is_active ? 'Faol' : 'Öçirilgan'}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-[#D5C6B1]">{z.fee_note_uz}</p>
@@ -116,7 +116,7 @@ export function SettingsAdminClient({
           >
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                Yetkazib berish qoidasi (mijozlarga ko‘rinadigan matn)
+                Yetkazib beriş qoidasi (mijozlarga körinadigan matn)
               </label>
               <input
                 type="text"
@@ -131,7 +131,7 @@ export function SettingsAdminClient({
               type="submit"
               className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09]"
             >
-              Saqlash
+              Saqlaş
             </button>
           </form>
         </div>
@@ -157,7 +157,7 @@ export function SettingsAdminClient({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                Yetkazib berish (Dastavka) telefoni
+                Yetkazib beriş (Dastavka) telefoni
               </label>
               <input
                 type="text"
@@ -168,7 +168,7 @@ export function SettingsAdminClient({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                Qo‘shimcha telefon 1
+                Qöşimça telefon 1
               </label>
               <input
                 type="text"
@@ -181,7 +181,7 @@ export function SettingsAdminClient({
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                Qo‘shimcha telefon 2
+                Qöşimça telefon 2
               </label>
               <input
                 type="text"
@@ -206,8 +206,8 @@ export function SettingsAdminClient({
 
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D4A017]/20 bg-[#0B0A09] p-4">
             <div>
-              <p className="text-sm font-semibold text-[#FAF6F0]">Ish vaqti: Har kuni 08:30 – 22:30</p>
-              <p className="text-xs text-[#D5C6B1]">Vaqt mintaqasi: Asia/Tashkent</p>
+              <p className="text-sm font-semibold text-[#FAF6F0]">Iş vaqti: Har kuni 08:30 – 22:30</p>
+              <p className="text-xs text-[#D5C6B1]">Vaqt mintaqasi: Asia/Taşkent</p>
             </div>
             <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm">
               <input
@@ -217,7 +217,7 @@ export function SettingsAdminClient({
                   setSettings({ ...settings, is_temporarily_closed: e.target.checked })
                 }
               />
-              <span>Vaqtinchalik yopiq</span>
+              <span>Vaqtinçalik yopiq</span>
             </label>
           </div>
 
@@ -225,7 +225,7 @@ export function SettingsAdminClient({
             type="submit"
             className="min-h-[44px] rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09]"
           >
-            Saqlash
+            Saqlaş
           </button>
         </form>
       )}
@@ -253,15 +253,14 @@ export function SettingsAdminClient({
                 onChange={(e) => setSelectedRole(e.target.value as AdminRoleId)}
                 className="min-h-[44px] w-full min-w-[160px] rounded-xl border border-[#D4A017]/35 bg-[#161311] px-3 text-sm font-semibold text-[#F5C144]"
               >
-                <option value="owner">Rahbar (To‘liq)</option>
+                <option value="owner">Rahbar (Töliq)</option>
                 <option value="operator">Operator</option>
                 <option value="content_manager">Kontent menejer</option>
               </select>
             </div>
           </div>
           <p className="text-xs text-[#D5C6B1]">
-            Ommaviy ro‘yxatdan o‘tish o‘chirilgan. Yangi xodimlar faqat server CLI (
-            <code>scripts/create-admin.mjs</code>) yoki Supabase Auth orqali qo‘shiladi.
+            Ommaviy röyxatdan ötiş öçirilgan. Yangi xodimlar faqat server CLI (<code>scripts/create-admin.mjs</code>) yoki Supabase Auth orqali qöşiladi.
           </p>
         </div>
       )}

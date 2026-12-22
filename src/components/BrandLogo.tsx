@@ -28,7 +28,7 @@ export function BrandLogo({
         {!compact && (
           <div className="flex flex-col leading-tight">
             <span className="font-editorial text-xl font-bold tracking-wide text-[#FAF6F0]">
-              Urganch Zig‘ir Oshi Markazi
+              Urganç Ziğir Oşi Markazi
             </span>
           </div>
         )}
@@ -48,7 +48,7 @@ export function BrandLogo({
         />
         {!compact && (
           <span className="font-display-serif text-sm font-bold text-[#FAF6F0] sm:text-base">
-            Zig‘ir Oshi — Boshqaruv
+            Ziğir Oşi — Boşqaruv
           </span>
         )}
       </div>
@@ -67,13 +67,13 @@ export function BrandLogo({
       {!compact && (
         <div className="min-w-0 leading-tight">
           <span className="block truncate font-editorial text-base font-bold tracking-wide text-[#FAF6F0] sm:hidden">
-            Zig‘ir Oshi
+            Ziğir Oşi
           </span>
           <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4A017] sm:hidden">
-            Urganch
+            Urganç
           </span>
           <span className="hidden truncate font-editorial text-base font-bold tracking-wide text-[#FAF6F0] sm:block lg:text-xl">
-            Urganch Zig‘ir Oshi Markazi
+            Urganç Ziğir Oşi Markazi
           </span>
         </div>
       )}

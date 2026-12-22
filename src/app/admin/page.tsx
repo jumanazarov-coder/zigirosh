@@ -13,7 +13,7 @@ import { DashboardOverviewClient } from '@/components/admin/DashboardOverviewCli
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Boshqaruv paneli | Urganch Zig‘ir Oshi Markazi',
+  title: 'Boşqaruv paneli | Urganç Ziğir Oşi Markazi',
   robots: { index: false, follow: false },
 };
 
@@ -35,7 +35,7 @@ export default async function AdminPage() {
       }
       dbStatus={session ? dbStatus : undefined}
       telegramConfigured={session ? telegramConfigured : undefined}
-      title="Boshqaruv paneli"
+      title="Boşqaruv paneli"
     >
       {stats && <DashboardOverviewClient stats={stats} orders={orders} />}
     </AdminShell>

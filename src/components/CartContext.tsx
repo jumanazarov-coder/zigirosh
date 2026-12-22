@@ -76,7 +76,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { ...newItem, key }];
       });
       trackEvent('add_to_cart', { product: newItem.nameUz, qty: newItem.quantity });
-      showToast('Taom savatga qo‘shildi.');
+      showToast('Taom savatga qöşildi.');
     },
     [showToast]
   );
@@ -145,7 +145,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (removedUnavailable) {
         setPriceNotice('Ayrim taomlar mavjudligi yoki narxi yangilanganligi sababli savatingiz yangilandi.');
       } else if (changed) {
-        setPriceNotice('Taom narxi yangilandi — savatingizdagi narxlar avtomatik moslashtirildi.');
+        setPriceNotice('Taom narxi yangilandi — savatingizdagi narxlar avtomatik moslaştirildi.');
       }
       return changed ? next : prev;
     });

@@ -42,25 +42,25 @@ interface GalleryReviewsFaqLocationProps {
 const STREAMLINED_FAQ = [
   {
     id: 'faq-1',
-    question_uz: 'Buyurtma qancha vaqtda tayyor bo‘ladi?',
+    question_uz: 'Buyurtma qança vaqtda tayyor böladi?',
     answer_uz: 'Buyurtma asosida 40 daqiqada yangi qozonda tayyorlanadi.',
   },
   {
     id: 'faq-2',
-    question_uz: 'Urganch bo‘ylab dastavka bormi?',
+    question_uz: 'Urganç böylab dastavka bormi?',
     answer_uz:
-      'Ha, yetkazib berish xizmati mavjud. Dastavka narxi va vaqtini +998 (77) 736-08-88 raqami orqali aniqlashtiring.',
+      'Ha, yetkazib beriş xizmati mavjud. Dastavka narxi va vaqtini +998 (77) 736-08-88 raqami orqali aniqlaştiring.',
   },
   {
     id: 'faq-3',
-    question_uz: '1 kg osh necha kishiga yetadi?',
-    answer_uz: 'O‘rtacha 4–5 kishiga bemalol yetadi.',
+    question_uz: '1 kg oş neça kişiga yetadi?',
+    answer_uz: 'Örtaça 4–5 kişiga bemalol yetadi.',
   },
   {
     id: 'faq-4',
-    question_uz: 'Zalga kelib ovqatlanish yoki joy bron qilish mumkinmi?',
+    question_uz: 'Zalga kelib ovqatlaniş yoki joy bron qiliş mumkinmi?',
     answer_uz:
-      'Ha, zalimizga tashrif buyurishingiz yoki +998 (97) 513-01-48 raqami orqali oldindan joy band qilishingiz mumkin. Manzilimiz: Eski mashina bozori ro‘parasi.',
+      'Ha, zalimizga taşrif buyurişingiz yoki +998 (97) 513-01-48 raqami orqali oldindan joy band qilişingiz mumkin. Manzilimiz: Eski maşina bozori röparasi.',
   },
 ];
 
@@ -94,10 +94,10 @@ export function GalleryReviewsFaqLocation({
                 MEHMONLARIMIZ FIKRI
               </span>
               <h2 className="mt-2 font-editorial text-3xl font-bold text-[#FAF6F0] sm:text-5xl">
-                Eng yaxshi baho — mehmonimizning roziligi
+                Eng yaxşi baho — mehmonimizning roziligi
               </h2>
               <p className="mt-3 text-base text-[#D5C6B1]">
-                Oshimizni tatib ko‘rgan mehmonlarimizning samimiy fikrlari bilan tanishing.
+                Oşimizni tatib körgan mehmonlarimizning samimiy fikrlari bilan tanişing.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -109,7 +109,7 @@ export function GalleryReviewsFaqLocation({
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-sm font-bold text-[#0B0A09] hover:bg-[#F5C144]"
               >
                 <InstagramIcon className="h-4 w-4" />
-                <span>Instagramda kuzatish</span>
+                <span>Instagramda kuzatiş</span>
               </a>
               <a
                 href={settings.yandex_maps_url}
@@ -117,7 +117,7 @@ export function GalleryReviewsFaqLocation({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D4A017]/40 bg-[#161311] px-5 py-2.5 text-sm font-semibold text-[#F5C144] hover:border-[#D4A017]"
               >
-                <span>Yandex Maps’da fikrlarni ko‘rish</span>
+                <span>Yandex Mapsʼda fikrlarni köriş</span>
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -149,7 +149,7 @@ export function GalleryReviewsFaqLocation({
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="text-center">
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D4A017]">
-              KO‘P BERILADIGAN SAVOLLAR
+              KÖP BERILADIGAN SAVOLLAR
             </span>
             <h2 className="mt-2 font-editorial text-3xl font-bold text-[#FAF6F0] sm:text-5xl">
               Savollaringiz bormi?
@@ -198,14 +198,14 @@ export function GalleryReviewsFaqLocation({
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="min-w-0 lg:col-span-6">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D4A017]">
-                MEHMONIMIZ BO‘LING
+                MEHMONIMIZ BÖLING
               </span>
               <h2 className="mt-2 font-editorial text-3xl font-bold text-[#FAF6F0] sm:text-5xl">
-                Dasturxonimiz sizni kutmoqda!
+                Dasturxonimizga marhamat!
               </h2>
               <p className="mt-3 text-base text-[#D5C6B1]">
-                Yaqinlaringiz bilan tashrif buyuring yoki yangi va issiq oshni dasturxoningizga
-                buyurtma qiling.
+                Yaqinlaringiz bilan kelib, issiqina oşimizdan bahramand böling yoki uyingizga
+                buyurtma qiling — Xorazm mehri bilan xizmatdamiz.
               </p>
 
               {/* Dynamic Asia/Tashkent Status */}
@@ -224,7 +224,7 @@ export function GalleryReviewsFaqLocation({
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#D4A017]" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-[#FAF6F0]">{settings.address_full}</p>
-                    <p className="text-sm text-[#D5C6B1]">Mo‘ljal: {settings.landmark}</p>
+                    <p className="text-sm text-[#D5C6B1]">Möljal: {settings.landmark}</p>
                   </div>
                 </div>
 
@@ -246,7 +246,7 @@ export function GalleryReviewsFaqLocation({
                       <Phone className="h-4 w-4 shrink-0" />
                       <div>
                         <span className="block text-[10px] font-normal text-[#D5C6B1]">
-                          Buyurtma va joy band qilish
+                          Buyurtma va joy band qiliş
                         </span>
                         <span>{settings.primary_phone}</span>
                       </div>
@@ -260,7 +260,7 @@ export function GalleryReviewsFaqLocation({
                       <Truck className="h-4 w-4 shrink-0 text-[#C65A1E]" />
                       <div>
                         <span className="block text-[10px] font-normal text-[#D5C6B1]">
-                          Yetkazib berish (Dastavka)
+                          Yetkazib beriş (Dastavka)
                         </span>
                         <span>{settings.delivery_phone}</span>
                       </div>
@@ -294,7 +294,7 @@ export function GalleryReviewsFaqLocation({
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-6 py-3 text-sm font-bold text-[#0B0A09] hover:bg-[#F5C144]"
                 >
                   <MapPin className="h-4 w-4" />
-                  <span>Yandex Maps’da ochish</span>
+                  <span>Yandex Mapsʼda oçiş</span>
                 </a>
                 <a
                   href={settings.google_maps_url}
@@ -303,7 +303,7 @@ export function GalleryReviewsFaqLocation({
                   onClick={() => trackEvent('directions_click', { provider: 'google' })}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#D4A017]/40 bg-[#161311] px-6 py-3 text-sm font-semibold text-[#FAF6F0] hover:border-[#D4A017]"
                 >
-                  <span>Google Maps’da qidirish</span>
+                  <span>Google Mapsʼda qidiriş</span>
                   <ExternalLink className="h-4 w-4" />
                 </a>
               </div>
@@ -314,7 +314,7 @@ export function GalleryReviewsFaqLocation({
               <div className="relative z-0 isolate w-full max-w-full overflow-hidden rounded-2xl border border-[#D4A017]/30 bg-[#161311]">
                 <div className="relative z-0 h-[300px] w-full md:h-[380px]">
                   <iframe
-                    title="Urganch Zig‘ir Oshi Markazi — Yandex Xarita"
+                    title="Urganç Ziğir Oşi Markazi — Yandex Xarita"
                     src={`https://yandex.uz/map-widget/v1/?ll=${YANDEX_MAP_LON}%2C${YANDEX_MAP_LAT}&z=15&pt=${YANDEX_MAP_LON},${YANDEX_MAP_LAT},pm2rdm`}
                     className="h-full w-full border-0"
                     loading="lazy"
@@ -323,10 +323,10 @@ export function GalleryReviewsFaqLocation({
                 </div>
                 <div className="border-t border-[#D4A017]/20 p-5 sm:p-6">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#D4A017]">
-                    XORAZM • URGANCH
+                    XORAZM • URGANÇ
                   </p>
                   <h3 className="mt-1 font-display-serif text-xl font-bold text-[#FAF6F0]">
-                    Eski mashina bozori ro‘parasi
+                    Eski maşina bozori röparasi
                   </h3>
                   <p className="mt-1.5 text-sm text-[#D5C6B1]">{settings.address_full}</p>
                   <div className="mt-4 flex flex-wrap gap-2.5">
@@ -338,7 +338,7 @@ export function GalleryReviewsFaqLocation({
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-xs font-bold text-[#0B0A09] hover:bg-[#F5C144]"
                     >
                       <MapPin className="h-4 w-4" />
-                      <span>Yandex Navigator’da ochish</span>
+                      <span>Yandex Navigatorʼda oçiş</span>
                     </a>
                     <a
                       href={formatPhoneHref(settings.delivery_phone)}
@@ -378,7 +378,7 @@ export function GalleryReviewsFaqLocation({
                 Sahifalar
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-[#D5C6B1]">
-                <li><a href="#bosh-sahifa" className="hover:text-[#F5C144]">Bosh sahifa</a></li>
+                <li><a href="#bosh-sahifa" className="hover:text-[#F5C144]">Boş sahifa</a></li>
                 <li><a href="#taomlar" className="hover:text-[#F5C144]">Taomlar</a></li>
                 <li><a href="#osh-ustasi" className="hover:text-[#F5C144]">Usta haqida</a></li>
                 <li><a href="#marosimlar" className="hover:text-[#F5C144]">Marosimlar</a></li>
@@ -447,7 +447,7 @@ export function GalleryReviewsFaqLocation({
                     rel="noopener noreferrer"
                     className="hover:text-[#F5C144]"
                   >
-                    Yandex Maps’da ochish
+                    Yandex Mapsʼda oçiş
                   </a>
                 </li>
                 <li>
@@ -457,7 +457,7 @@ export function GalleryReviewsFaqLocation({
                     rel="noopener noreferrer"
                     className="hover:text-[#F5C144]"
                   >
-                    Google Maps’da qidirish
+                    Google Mapsʼda qidiriş
                   </a>
                 </li>
               </ul>
@@ -467,14 +467,14 @@ export function GalleryReviewsFaqLocation({
           <div className="uzbek-ornament-line my-8" />
 
           <div className="flex flex-col items-center justify-between gap-3 text-center text-xs text-[#D5C6B1] sm:flex-row sm:text-left">
-            <p>© {currentYear} Urganch Zig‘ir Oshi Markazi. Barcha huquqlar himoyalangan.</p>
+            <p>© {currentYear} Urganç Ziğir Oşi Markazi. Barça huquqlar himoyalangan.</p>
             <a
               href={DEVELOPER_TELEGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-[#D5C6B1]/70 transition-colors hover:text-[#F5C144]"
             >
-              &lt;/&gt; Sayt yaratish — Bog‘lanish
+              &lt;/&gt; Sayt yaratiş — Boğlaniş
             </a>
           </div>
         </div>

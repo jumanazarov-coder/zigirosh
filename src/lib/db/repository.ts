@@ -35,7 +35,7 @@ export function getDatabaseStatus() {
   return {
     mode: 'sqlite_preview' as const,
     connected: true,
-    labelUz: 'Mahalliy SQLite ko‘rish bazasi (.data/zigir-preview.db — Supabase sozlanmagan)',
+    labelUz: 'Mahalliy SQLite köriş bazasi (.data/zigir-preview.db — Supabase sozlanmagan)',
   };
 }
 
@@ -368,13 +368,13 @@ function syncFaqWithProducts(faqs: FaqItem[], products: Product[], settings: Bus
     if (item.id === '77777777-7777-4777-8777-777777777702' && zigir?.price_uzs) {
       return {
         ...item,
-        answer_uz: `Zig‘ir oshning bir porsiyasi ${formatUzs(zigir.price_uzs)}.`,
+        answer_uz: `Ziğir oşning bir porsiyasi ${formatUzs(zigir.price_uzs)}.`,
       };
     }
     if (item.id === '77777777-7777-4777-8777-777777777701') {
       return {
         ...item,
-        answer_uz: `Buyurtma asosidagi oshlarimiz ${settings.standard_prep_minutes} daqiqada tayyorlanadi. Katta marosimlar va maxsus taomlar uchun tayyorlanish vaqtini oldindan kelishib olamiz.`,
+        answer_uz: `Buyurtma asosidagi oşlarimiz ${settings.standard_prep_minutes} daqiqada tayyorlanadi. Katta marosimlar va maxsus taomlar uçun tayyorlaniş vaqtini oldindan kelişib olamiz.`,
       };
     }
     return item;
@@ -404,7 +404,7 @@ export interface CreateOrderInput {
 
 export async function createOrderAtomic(input: CreateOrderInput): Promise<{ order: Order; isDuplicate: boolean }> {
   if (!input.items || input.items.length === 0) {
-    throw new Error('Savatingiz hozircha bo‘sh.');
+    throw new Error('Savatingiz hozirça böş.');
   }
 
   // Validate idempotency key first
@@ -434,7 +434,7 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
 
   for (const reqItem of input.items) {
     if (!Number.isFinite(reqItem.quantity) || reqItem.quantity <= 0 || reqItem.quantity > 100) {
-      throw new Error('Taom miqdorini tekshiring.');
+      throw new Error('Taom miqdorini tekşiring.');
     }
 
     const product = productMap.get(reqItem.productId);
@@ -450,7 +450,7 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
     if (reqItem.variantId) {
       const variant = product.variants?.find((v) => v.id === reqItem.variantId);
       if (!variant || !variant.is_available || !variant.online_order_enabled || !variant.price_uzs) {
-        throw new Error(`"${product.name_uz}"ning tanlangan varianti hozir onlayn buyurtma uchun mavjud emas.`);
+        throw new Error(`"${product.name_uz}"ning tanlangan varianti hozir onlayn buyurtma uçun mavjud emas.`);
       }
       unitPrice = variant.price_uzs;
       unitSnapshot = variant.unit_uz;
@@ -458,14 +458,14 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
       resolvedVariantId = variant.id;
     } else {
       if (!product.online_order_enabled || !product.price_uzs || product.price_uzs <= 0) {
-        throw new Error(`"${product.name_uz}" uchun aniq onlayn narx belgilanmagan. Telefon orqali buyurtma bering.`);
+        throw new Error(`"${product.name_uz}" uçun aniq onlayn narx belgilanmagan. Telefon orqali buyurtma bering.`);
       }
       unitPrice = product.price_uzs;
     }
 
     const lineTotal = Math.round(unitPrice * reqItem.quantity);
     if (lineTotal <= 0) {
-      throw new Error('Taom narxini hisoblashda xatolik yuz berdi.');
+      throw new Error('Taom narxini hisoblaşda xatolik yuz berdi.');
     }
 
     subtotalUzs += lineTotal;
@@ -514,7 +514,7 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
       .single();
 
     if (orderErr || !orderRow) {
-      throw new Error('Buyurtmani saqlashda xatolik yuz berdi.');
+      throw new Error('Buyurtmani saqlaşda xatolik yuz berdi.');
     }
 
     const itemsPayload = resolvedItems.map((it) => ({
@@ -533,7 +533,7 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
     const { error: itemsErr } = await sb.from('order_items').insert(itemsPayload);
     if (itemsErr) {
       await sb.from('orders').delete().eq('id', orderId);
-      throw new Error('Buyurtma tarkibini saqlashda xatolik yuz berdi.');
+      throw new Error('Buyurtma tarkibini saqlaşda xatolik yuz berdi.');
     }
 
     await sb.from('order_status_history').insert({
@@ -606,12 +606,10 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
   db.exec('BEGIN IMMEDIATE');
   try {
     db.prepare(`
-      INSERT INTO orders (
-        id, order_ref, tracking_token, idempotency_key,
+      INSERT INTO orders (id, order_ref, tracking_token, idempotency_key,
         customer_name, customer_phone, delivery_method, delivery_address, landmark,
         requested_time_type, requested_time_value, customer_note,
-        subtotal_uzs, delivery_fee_uzs, collected_amount_uzs, is_paid, payment_method, status, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'operator_confirmation', 'new', ?, ?)
+        subtotal_uzs, delivery_fee_uzs, collected_amount_uzs, is_paid, payment_method, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'operator_confirmation', 'new', ?, ?)
     `).run(
       orderId,
       orderRef,
@@ -631,11 +629,9 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
     );
 
     const insertItem = db.prepare(`
-      INSERT INTO order_items (
-        id, order_id, product_id, variant_id,
-        product_name_snapshot, variant_label_snapshot, unit_snapshot,
-        unit_price_uzs_snapshot, quantity, line_total_uzs
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO order_items (id, order_id, product_id, variant_id,
+        product_name_snapşot, variant_label_snapşot, unit_snapşot,
+        unit_price_uzs_snapşot, quantity, line_total_uzs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const savedItems: OrderItem[] = [];
@@ -865,7 +861,7 @@ export async function createCeremonyInquiry(input: {
       })
       .select('*')
       .single();
-    if (error || !data) throw new Error('So‘rovni saqlashda xatolik yuz berdi.');
+    if (error || !data) throw new Error('Sörovni saqlaşda xatolik yuz berdi.');
     return data as CeremonyInquiry;
   }
 
@@ -938,10 +934,10 @@ export async function upsertAdminProfileLocal(email: string, fullName: string, r
   if (!db) return;
   const existing = db.prepare('SELECT id FROM admin_profiles WHERE lower(email) = lower(?)').get(email) as { id: string } | undefined;
   if (existing) {
-    db.prepare('UPDATE admin_profiles SET full_name = ?, role_id = ?, password_hash = ?, is_active = 1, updated_at = datetime("now") WHERE id = ?')
+    db.prepare('UPDATE admin_profiles SET full_name = ?, role_id = ?, password_haş = ?, is_active = 1, updated_at = datetime("now") WHERE id = ?')
       .run(fullName, roleId, passwordHash, existing.id);
   } else {
-    db.prepare('INSERT INTO admin_profiles (id, email, full_name, role_id, password_hash, is_active) VALUES (?, ?, ?, ?, ?, 1)')
+    db.prepare('INSERT INTO admin_profiles (id, email, full_name, role_id, password_haş, is_active) VALUES (?, ?, ?, ?, ?, 1)')
       .run(crypto.randomUUID(), email.toLowerCase(), fullName, roleId, passwordHash);
   }
 }

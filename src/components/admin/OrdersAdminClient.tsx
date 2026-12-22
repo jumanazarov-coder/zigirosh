@@ -8,7 +8,7 @@ import { formatPhoneHref, formatUzs, ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } 
 type OrderTypeTab = 'all' | 'regular' | 'ceremony';
 
 const STATUS_FILTERS: Array<{ key: 'all' | OrderStatus; label: string }> = [
-  { key: 'all', label: 'Barchasi' },
+  { key: 'all', label: 'Barçasi' },
   { key: 'new', label: 'Yangi' },
   { key: 'confirmed', label: 'Tasdiqlangan' },
   { key: 'preparing', label: 'Tayyorlanayotgan' },
@@ -76,7 +76,7 @@ export function OrdersAdminClient({
     });
     if (res.ok) {
       setCeremonies((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
-      showToast('Marosim so‘rovi holati yangilandi.');
+      showToast('Marosim sörovi holati yangilandi.');
     }
   };
 
@@ -97,9 +97,9 @@ export function OrdersAdminClient({
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1">
         {(
           [
-            { key: 'all', label: 'Barchasi' },
+            { key: 'all', label: 'Barçasi' },
             { key: 'regular', label: `Oddiy buyurtmalar (${orders.length})` },
-            { key: 'ceremony', label: `Marosim so‘rovlari (${ceremonies.length})` },
+            { key: 'ceremony', label: `Marosim sörovlari (${ceremonies.length})` },
           ] as const
         ).map((t) => (
           <button
@@ -139,7 +139,7 @@ export function OrdersAdminClient({
 
           {filteredOrders.length === 0 ? (
             <div className="rounded-2xl border border-[#D4A017]/20 bg-[#161311] p-8 text-center text-sm text-[#D5C6B1]">
-              Hozircha buyurtmalar mavjud emas.
+              Hozirça buyurtmalar mavjud emas.
             </div>
           ) : (
             <div className="space-y-3">
@@ -176,8 +176,8 @@ export function OrdersAdminClient({
                       </p>
                       <p className="text-xs text-[#D5C6B1]">
                         {o.delivery_method === 'delivery'
-                          ? `Yetkazib berish: ${o.delivery_address || ''}`
-                          : 'O‘zim olib ketaman'}
+                          ? `Yetkazib beriş: ${o.delivery_address || ''}`
+                          : 'Özim olib ketaman'}
                       </p>
                     </div>
                     <div className="md:text-right">
@@ -205,10 +205,10 @@ export function OrdersAdminClient({
                   <div className="mt-4 flex flex-wrap gap-2">
                     {(
                       [
-                        { status: 'confirmed' as OrderStatus, label: 'Tasdiqlash' },
+                        { status: 'confirmed' as OrderStatus, label: 'Tasdiqlaş' },
                         { status: 'preparing' as OrderStatus, label: 'Tayyorlanmoqda' },
-                        { status: 'completed' as OrderStatus, label: 'Yakunlash' },
-                        { status: 'cancelled' as OrderStatus, label: 'Bekor qilish' },
+                        { status: 'completed' as OrderStatus, label: 'Yakunlaş' },
+                        { status: 'cancelled' as OrderStatus, label: 'Bekor qiliş' },
                       ]
                     ).map((btn) => (
                       <button
@@ -236,11 +236,11 @@ export function OrdersAdminClient({
       {(typeTab === 'all' || typeTab === 'ceremony') && (
         <section className="space-y-3 pt-2">
           <h3 className="font-display-serif text-lg font-bold text-[#FAF6F0]">
-            Marosim so‘rovlari
+            Marosim sörovlari
           </h3>
           {ceremonies.length === 0 ? (
             <div className="rounded-2xl border border-[#D4A017]/20 bg-[#161311] p-8 text-center text-sm text-[#D5C6B1]">
-              Hozircha marosim so‘rovlari yo‘q.
+              Hozirça marosim sörovlari yöq.
             </div>
           ) : (
             <div className="space-y-3">
@@ -266,7 +266,7 @@ export function OrdersAdminClient({
                     className="min-h-[44px] rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-3 text-xs font-semibold text-[#FAF6F0]"
                   >
                     <option value="new">Yangi</option>
-                    <option value="contacted">Bog‘lanildi</option>
+                    <option value="contacted">Boğlanildi</option>
                     <option value="confirmed">Tasdiqlandi</option>
                     <option value="archived">Arxivlandi</option>
                   </select>

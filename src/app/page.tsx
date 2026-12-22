@@ -18,8 +18,8 @@ export default async function HomePage() {
     },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: 'Shermatlar mahallasi, Mirishkorlar 5-berk ko‘chasi, 13',
-      addressLocality: 'Urganch',
+      streetAddress: 'Şermatlar mahallasi, Mirişkorlar 5-berk köçasi, 13',
+      addressLocality: 'Urganç',
       addressRegion: 'Xorazm viloyati',
       addressCountry: 'UZ',
     },

@@ -63,7 +63,7 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Buyurtma berish usulini tanlang"
+          aria-label="Buyurtma beriş usulini tanlang"
           className="fixed inset-0 z-[60] flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
           onClick={() => setOrderChoiceOpen(false)}
         >
@@ -73,11 +73,11 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display-serif text-2xl font-bold text-[#FFF8ED]">
-                Buyurtma berish
+                Buyurtma beriş
               </h3>
               <button
                 type="button"
-                aria-label="Yopish"
+                aria-label="Yopiş"
                 onClick={() => setOrderChoiceOpen(false)}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[#8C642F]/40 text-[#D5C6B1]"
               >
@@ -85,8 +85,8 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
               </button>
             </div>
             <p className="mt-2 text-sm text-[#D5C6B1]">
-              O‘zingizga qulay usulni tanlang: menyu orqali onlayn buyurtma bering yoki darhol
-              qo‘ng‘iroq qiling.
+              Özingizga qulay usulni tanlang: menyu orqali onlayn buyurtma bering yoki darhol
+              qönğiroq qiling.
             </p>
 
             <div className="mt-6 space-y-3">
@@ -98,7 +98,7 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
                 <UtensilsCrossed className="h-5 w-5 shrink-0" />
                 <div>
                   <p className="text-sm font-extrabold">Menyudan onlayn buyurtma</p>
-                  <p className="text-xs opacity-80">Taomlarni tanlab savat orqali yuborish</p>
+                  <p className="text-xs opacity-80">Taomlarni tanlab savat orqali yuboriş</p>
                 </div>
               </a>
 
@@ -113,8 +113,8 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
                 >
                   <ShoppingBag className="h-5 w-5 shrink-0 text-[#F4C76B]" />
                   <div>
-                    <p className="text-sm font-bold">Savatni ochish ({totalItemsCount} ta)</p>
-                    <p className="text-xs text-[#D5C6B1]">Tanlangan taomlarni rasmiylashtirish</p>
+                    <p className="text-sm font-bold">Savatni oçiş ({totalItemsCount} ta)</p>
+                    <p className="text-xs text-[#D5C6B1]">Tanlangan taomlarni rasmiylaştiriş</p>
                   </div>
                 </button>
               )}
@@ -138,7 +138,7 @@ export function PublicStorefront({ initialData }: { initialData: PublicSiteData 
               >
                 <Truck className="h-5 w-5 shrink-0 text-[#C65A1E]" />
                 <div>
-                  <p className="text-sm font-bold">Yetkazib berish (Dastavka)</p>
+                  <p className="text-sm font-bold">Yetkazib beriş (Dastavka)</p>
                   <p className="text-xs text-[#F4C76B]">{initialData.settings.delivery_phone}</p>
                 </div>
               </a>

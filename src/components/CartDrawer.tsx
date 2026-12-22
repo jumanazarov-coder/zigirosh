@@ -94,7 +94,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
       if (!res.ok || !data.ok || !data.trackingToken) {
         setErrorMsg(
           data.error ||
-            'Buyurtmani yuborib bo‘lmadi. Qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.'
+            'Buyurtmani yuborib bölmadi. Qayta urinib köring yoki bizga qönğiroq qiling.'
         );
         setSubmitting(false);
         return;
@@ -110,7 +110,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
       setIdempotencyKey('');
       setStep('success');
     } catch {
-      setErrorMsg('Internet aloqasini tekshiring va qayta urinib ko‘ring.');
+      setErrorMsg('Internet aloqasini tekşiring va qayta urinib köring.');
     } finally {
       setSubmitting(false);
     }
@@ -140,7 +140,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
             <ShoppingBag className="h-5 w-5 text-[#D4A017]" aria-hidden="true" />
             <h2 className="font-display-serif text-xl font-bold text-[#FAF6F0]">
               {step === 'checkout'
-                ? 'Buyurtmangizni rasmiylashtiring'
+                ? 'Buyurtmangizni rasmiylaştiring'
                 : step === 'success'
                   ? 'Buyurtmangiz qabul qilindi!'
                   : 'Savatingiz'}
@@ -149,7 +149,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
           <button
             type="button"
             onClick={resetAndClose}
-            aria-label="Savatni yopish"
+            aria-label="Savatni yopiş"
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#D4A017]/30 text-[#D5C6B1] hover:text-[#FAF6F0]"
           >
             <X className="h-5 w-5" />
@@ -161,7 +161,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
           <div className="flex items-center justify-between gap-2 bg-[#D4A017]/15 px-5 py-2.5 text-xs text-[#F5C144]">
             <span>{priceNotice}</span>
             <button type="button" onClick={dismissPriceNotice} className="underline">
-              Yopish
+              Yopiş
             </button>
           </div>
         )}
@@ -209,7 +209,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                   onClick={resetAndClose}
                   className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#D4A017]/40 px-6 py-3 text-sm font-semibold text-[#F5C144]"
                 >
-                  Buyurtma holatini kuzatish
+                  Buyurtma holatini kuzatiş
                 </Link>
                 <button
                   type="button"
@@ -224,17 +224,17 @@ export function CartDrawer({ settings }: CartDrawerProps) {
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <ShoppingBag className="h-12 w-12 text-[#D4A017]/50" aria-hidden="true" />
               <p className="mt-4 text-lg font-semibold text-[#FAF6F0]">
-                Savatingiz hozircha bo‘sh.
+                Savatingiz hozirça böş.
               </p>
               <p className="mt-1 text-sm text-[#D5C6B1]">
-                Issiq zig‘ir osh va milliy palovlardan tanlang.
+                Issiq ziğir oş va milliy palovlardan tanlang.
               </p>
               <a
                 href="#taomlar"
                 onClick={resetAndClose}
                 className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#D4A017] px-6 py-2.5 text-sm font-bold text-[#0B0A09] hover:bg-[#F5C144]"
               >
-                Taomlarni ko‘rish
+                Taomlarni köriş
               </a>
             </div>
           ) : step === 'cart' ? (
@@ -269,7 +269,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                       <button
                         type="button"
                         onClick={() => removeItem(item.key)}
-                        aria-label={`${item.nameUz} ni olib tashlash`}
+                        aria-label={`${item.nameUz} ni olib taşlaş`}
                         className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[#D5C6B1]/70 hover:text-rose-400"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -280,7 +280,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          aria-label="Kamaytirish"
+                          aria-label="Kamaytiriş"
                           onClick={() => updateQuantity(item.key, item.quantity - 1)}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/40 bg-[#161311] text-[#FAF6F0]"
                         >
@@ -291,7 +291,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                         </span>
                         <button
                           type="button"
-                          aria-label="Ko‘paytirish"
+                          aria-label="Köpaytiriş"
                           onClick={() => updateQuantity(item.key, item.quantity + 1)}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/40 bg-[#161311] text-[#FAF6F0]"
                         >
@@ -350,7 +350,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
 
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-[#D5C6B1]">
-                  3. Olish turi *
+                  3. Oliş turi *
                 </span>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
@@ -362,7 +362,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                         : 'border-[#D4A017]/25 bg-[#0B0A09] text-[#D5C6B1]'
                     }`}
                   >
-                    Dastavka (Urganch bo‘ylab)
+                    Dastavka (Urganç böylab)
                   </button>
                   <button
                     type="button"
@@ -373,7 +373,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                         : 'border-[#D4A017]/25 bg-[#0B0A09] text-[#D5C6B1]'
                     }`}
                   >
-                    O‘zim olib ketaman
+                    Özim olib ketaman
                   </button>
                 </div>
               </div>
@@ -392,7 +392,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                     required
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
-                    placeholder="Urganch shahri, ko‘cha va uy raqami"
+                    placeholder="Urganç şahri, köça va uy raqami"
                     className="min-h-[44px] w-full rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-4 text-sm text-[#FAF6F0] focus:border-[#D4A017] focus:outline-none"
                   />
                   <p className="mt-2 text-xs text-[#D5C6B1]">{settings.delivery_rules_uz}</p>
@@ -405,7 +405,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#D4A017]/30 bg-[#0B0A09]/70 px-5 py-2.5 text-sm font-semibold text-[#D5C6B1] transition-colors hover:border-[#D4A017] hover:text-[#F5C144]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Savatga qaytish</span>
+                <span>Savatga qaytiş</span>
               </button>
             </form>
           )}
@@ -430,7 +430,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                 }}
                 className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D4A017] px-6 py-3.5 text-base font-bold text-[#0B0A09] transition-colors hover:bg-[#F5C144]"
               >
-                Buyurtmani rasmiylashtirish
+                Buyurtmani rasmiylaştiriş
               </button>
             ) : (
               <button
@@ -439,7 +439,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                 disabled={submitting}
                 className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D4A017] px-6 py-3.5 text-base font-bold text-[#0B0A09] transition-colors hover:bg-[#F5C144] disabled:opacity-60"
               >
-                {submitting ? 'Buyurtmangiz yuborilmoqda...' : 'Buyurtmani yuborish'}
+                {submitting ? 'Buyurtmangiz yuborilmoqda...' : 'Buyurtmani yuboriş'}
               </button>
             )}
           </div>

@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
     if (!checkRateLimit(`order:${ip}`, 12, 60_000)) {
       return NextResponse.json(
-        { error: 'Juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring.' },
+        { error: 'Juda köp sörov yuborildi. Birozdan söng qayta urinib köring.' },
         { status: 429 }
       );
     }
@@ -34,20 +34,20 @@ export async function POST(req: NextRequest) {
 
     const normalizedPhone = normalizeUzbekPhone(body.customerPhone || '');
     if (!normalizedPhone) {
-      return NextResponse.json({ error: 'Telefon raqamingizni to‘g‘ri kiriting.' }, { status: 400 });
+      return NextResponse.json({ error: 'Telefon raqamingizni töğri kiriting.' }, { status: 400 });
     }
 
     const deliveryMethod = body.deliveryMethod === 'delivery' ? 'delivery' : 'pickup';
     const deliveryAddress = (body.deliveryAddress || '').trim();
     if (deliveryMethod === 'delivery' && deliveryAddress.length < 4) {
-      return NextResponse.json({ error: 'Yetkazib berish manzilini kiriting.' }, { status: 400 });
+      return NextResponse.json({ error: 'Yetkazib beriş manzilini kiriting.' }, { status: 400 });
     }
     if (deliveryAddress.length > 300) {
       return NextResponse.json({ error: 'Manzil juda uzun.' }, { status: 400 });
     }
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
-      return NextResponse.json({ error: 'Savatingiz hozircha bo‘sh.' }, { status: 400 });
+      return NextResponse.json({ error: 'Savatingiz hozirça böş.' }, { status: 400 });
     }
 
     const { order, isDuplicate } = await createOrderAtomic({
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
       { status: isDuplicate ? 200 : 201 }
     );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Buyurtmani yuborib bo‘lmadi. Qayta urinib ko‘ring yoki bizga qo‘ng‘iroq qiling.';
+    const msg = err instanceof Error ? err.message : 'Buyurtmani yuborib bölmadi. Qayta urinib köring yoki bizga qönğiroq qiling.';
     return NextResponse.json({ error: msg }, { status: 400 });
   }
 }

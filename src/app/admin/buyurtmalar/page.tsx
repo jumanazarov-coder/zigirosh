@@ -13,7 +13,7 @@ import { OrdersAdminClient } from '@/components/admin/OrdersAdminClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Buyurtmalar | Boshqaruv paneli',
+  title: 'Buyurtmalar | Boşqaruv paneli',
   robots: { index: false, follow: false },
 };
 

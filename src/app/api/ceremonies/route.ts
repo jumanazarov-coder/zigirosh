@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
     if (!checkRateLimit(`ceremony:${ip}`, 8, 60_000)) {
       return NextResponse.json(
-        { error: 'Juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring.' },
+        { error: 'Juda köp sörov yuborildi. Birozdan söng qayta urinib köring.' },
         { status: 429 }
       );
     }
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
 
     const normalizedPhone = normalizeUzbekPhone(body.customerPhone || '');
     if (!normalizedPhone) {
-      return NextResponse.json({ error: 'Telefon raqamingizni to‘g‘ri kiriting.' }, { status: 400 });
+      return NextResponse.json({ error: 'Telefon raqamingizni töğri kiriting.' }, { status: 400 });
     }
 
     const eventDate = (body.eventDate || '').trim();
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     const guestCount = Number(body.guestCount);
     if (!Number.isFinite(guestCount) || guestCount < 10 || guestCount > 5000) {
-      return NextResponse.json({ error: 'Mehmonlar sonini to‘g‘ri kiriting (10 – 5000).' }, { status: 400 });
+      return NextResponse.json({ error: 'Mehmonlar sonini töğri kiriting (10 – 5000).' }, { status: 400 });
     }
 
     const inquiry = await createCeremonyInquiry({
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, id: inquiry.id }, { status: 201 });
   } catch {
     return NextResponse.json(
-      { error: 'Xatolik yuz berdi. Iltimos, qayta urinib ko‘ring.' },
+      { error: 'Xatolik yuz berdi. Iltimos, qayta urinib köring.' },
       { status: 500 }
     );
   }

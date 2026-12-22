@@ -14,10 +14,10 @@ export function formatTelegramOrderMessage(order: Order): string {
     )
     .join('\n');
 
-  const deliveryType = order.delivery_method === 'delivery' ? 'Yetkazib berish' : 'O‘zim olib ketaman';
+  const deliveryType = order.delivery_method === 'delivery' ? 'Yetkazib beriş' : 'Özim olib ketaman';
   const addressLine =
     order.delivery_method === 'delivery'
-      ? `\nManzil: ${order.delivery_address || 'Ko‘rsatilmagan'}${order.landmark ? ` (Mo‘ljal: ${order.landmark})` : ''}`
+      ? `\nManzil: ${order.delivery_address || 'Körsatilmagan'}${order.landmark ? ` (Möljal: ${order.landmark})` : ''}`
       : '';
   const requestedTime =
     order.requested_time_type === 'scheduled' && order.requested_time_value
@@ -37,7 +37,7 @@ export function formatTelegramOrderMessage(order: Order): string {
     `<b>Taomlar jami:</b> ${formatUzs(order.subtotal_uzs)}`,
     `<b>Buyurtma turi:</b> ${deliveryType}${addressLine}`,
     `<b>Kerakli vaqt:</b> ${escapeHtml(requestedTime)}`,
-    `<b>Izoh:</b> ${order.customer_note ? escapeHtml(order.customer_note) : 'Yo‘q'}`,
+    `<b>Izoh:</b> ${order.customer_note ? escapeHtml(order.customer_note) : 'Yöq'}`,
     `<b>Holati:</b> ${ORDER_STATUS_LABELS[order.status]}`,
   ].join('\n');
 }
@@ -59,14 +59,14 @@ export async function dispatchTelegramOrderNotification(order: Order): Promise<v
   const replyMarkup = {
     inline_keyboard: [
       [
-        { text: 'Tasdiqlash', callback_data: `order_status:${order.id}:confirmed` },
+        { text: 'Tasdiqlaş', callback_data: `order_status:${order.id}:confirmed` },
         { text: 'Tayyorlanmoqda', callback_data: `order_status:${order.id}:preparing` },
       ],
       [
         { text: 'Tayyor', callback_data: `order_status:${order.id}:ready` },
-        { text: 'Yakunlash', callback_data: `order_status:${order.id}:completed` },
+        { text: 'Yakunlaş', callback_data: `order_status:${order.id}:completed` },
       ],
-      [{ text: 'Bekor qilish', callback_data: `order_status:${order.id}:cancelled` }],
+      [{ text: 'Bekor qiliş', callback_data: `order_status:${order.id}:cancelled` }],
     ],
   };
 

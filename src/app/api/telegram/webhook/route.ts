@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
 
     const senderId = String(cq.from?.id || '');
     if (authorizedIds.length === 0 || !authorizedIds.includes(senderId)) {
-      await answerCallback(cq.id, 'Ruxsat berilmagan foydalanuvchi.');
+      await answerCallback(cq.id, 'Ruxsat berilmagan foydalanuvçi.');
       return NextResponse.json({ ok: true });
     }
 
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     const [, orderId, nextStatus] = parts;
     if (!ALLOWED_STATUSES.includes(nextStatus as OrderStatus)) {
-      await answerCallback(cq.id, 'Noto‘g‘ri holat.');
+      await answerCallback(cq.id, 'Notöğri holat.');
       return NextResponse.json({ ok: true });
     }
 

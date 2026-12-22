@@ -3,7 +3,7 @@ import type { BusinessException, BusinessHours, OrderStatus } from '@/types/data
 export function formatUzs(amount: number): string {
   const rounded = Math.round(amount);
   const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return `${formatted} so‘m`;
+  return `${formatted} söm`;
 }
 
 export function formatPhoneHref(phone: string): string {
@@ -56,9 +56,9 @@ export const ORDER_STATUS_COLORS: Record<OrderStatus, string> = {
 
 export const IMAGE_SOURCE_LABELS: Record<string, string> = {
   original_photo: 'Asl restoran surati',
-  generated_illustration: 'Illyustratsiya (vaqtinchalik)',
+  generated_illustration: 'Illyustratsiya (vaqtinçalik)',
   licensed_stock: 'Litsenziyalangan surat',
-  temporary_placeholder: 'Vaqtinchalik surat',
+  temporary_placeholder: 'Vaqtinçalik surat',
 };
 
 function parseMinutes(hhmm: string): number {
@@ -85,7 +85,7 @@ export function getTashkentOpeningStatus(
     return {
       isOpen: false,
       labelUz: 'Hozir yopiq',
-      detailUz: temporaryClosureNote || 'Vaqtinchalik tanaffus. Tafsilotlar uchun qo‘ng‘iroq qiling.',
+      detailUz: temporaryClosureNote || 'Vaqtinçalik tanaffus. Tafsilotlar uçun qönğiroq qiling.',
       isNearClosing: false,
     };
   }
@@ -135,7 +135,7 @@ export function getTashkentOpeningStatus(
       const isOpen = currentMins >= openM && currentMins < closeM;
       return {
         isOpen,
-        labelUz: isOpen ? 'Hozir ochiq' : 'Hozir yopiq',
+        labelUz: isOpen ? 'Hozir oçiq' : 'Hozir yopiq',
         detailUz: `${todayException.title_uz}: ${todayException.open_time} – ${todayException.close_time}`,
         isNearClosing: isOpen && closeM - currentMins <= lastOrderCutoffMinutes,
       };
@@ -147,7 +147,7 @@ export function getTashkentOpeningStatus(
     return {
       isOpen: false,
       labelUz: 'Hozir yopiq',
-      detailUz: 'Bugun dam olish kuni',
+      detailUz: 'Bugun dam oliş kuni',
       isNearClosing: false,
     };
   }
@@ -173,9 +173,9 @@ export function getTashkentOpeningStatus(
 
   return {
     isOpen,
-    labelUz: isOpen ? 'Hozir ochiq' : 'Hozir yopiq',
+    labelUz: isOpen ? 'Hozir oçiq' : 'Hozir yopiq',
     detailUz: isNearClosing
-      ? `Yopilishiga ${closeM - currentMins} daqiqa qoldi. Oxirgi buyurtmalarni telefon orqali aniqlashtiring.`
+      ? `Yopilişiga ${closeM - currentMins} daqiqa qoldi. Oxirgi buyurtmalarni telefon orqali aniqlaştiring.`
       : `Har kuni ${todayHours.open_time} – ${todayHours.close_time}`,
     isNearClosing,
   };

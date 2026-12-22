@@ -13,7 +13,7 @@ export async function PATCH(
     const patch = (await req.json()) as Partial<Product>;
 
     if (patch.price_uzs !== undefined && patch.price_uzs !== null && patch.price_uzs <= 0) {
-      return NextResponse.json({ error: 'Narx 0 dan katta bo‘lishi kerak.' }, { status: 400 });
+      return NextResponse.json({ error: 'Narx 0 dan katta bölişi kerak.' }, { status: 400 });
     }
 
     const updated = await updateProductAdmin(id, patch);

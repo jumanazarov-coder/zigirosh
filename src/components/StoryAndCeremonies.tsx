@@ -51,14 +51,14 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setErrorMsg(data.error || 'Xatolik yuz berdi. Iltimos, qayta urinib ko‘ring.');
+        setErrorMsg(data.error || 'Xatolik yuz berdi. Iltimos, qayta urinib köring.');
         setSubmitting(false);
         return;
       }
       trackEvent('ceremony_inquiry', { guests: Number(cGuests) });
       setSubmitted(true);
     } catch {
-      setErrorMsg('Internet aloqasini tekshiring va qayta urinib ko‘ring.');
+      setErrorMsg('Internet aloqasini tekşiring va qayta urinib köring.');
     } finally {
       setSubmitting(false);
     }
@@ -72,14 +72,14 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
           <div className="grid items-center gap-10 rounded-3xl border border-[#AC4514]/45 bg-gradient-to-br from-[#261C14] via-[#19140F] to-[#0C0B09] p-5 sm:p-10 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-6">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D9A441]">
-                TO‘Y VA MAROSIMLAR
+                TÖY VA MAROSIMLAR
               </span>
               <h2 className="mt-2 font-editorial text-3xl leading-tight font-bold text-[#FFF8ED] sm:text-5xl">
                 Katta dasturxonga katta mehr.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-[#D5C6B1]">
-                To‘y, ziyofat va marosimlaringiz uchun katta qozonlarda osh tayyorlaymiz. Mehmonlar
-                soni, kerakli miqdor va xizmat tafsilotlarini birgalikda kelishib olamiz.
+                Töy, ziyofat va marosimlaringiz uçun katta qozonlarda oş tayyorlaymiz. Mehmonlar
+                soni, kerakli miqdor va xizmat tafsilotlarini birgalikda kelişib olamiz.
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
@@ -88,7 +88,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                   onClick={() => setShowForm((v) => !v)}
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D9A441] px-7 py-3 text-sm font-bold text-[#0C0B09] transition-colors hover:bg-[#F4C76B]"
                 >
-                  Marosim uchun bog‘lanish
+                  Marosim uçun boğlaniş
                 </button>
                 <a
                   href={formatPhoneHref(settings.primary_phone)}
@@ -96,7 +96,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                   className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#8C642F]/70 bg-[#0C0B09]/70 px-6 py-3 text-sm font-semibold text-[#FFF8ED] hover:border-[#D9A441] hover:text-[#F4C76B]"
                 >
                   <Phone className="h-4 w-4 text-[#D9A441]" aria-hidden="true" />
-                  <span>Qo‘ng‘iroq qilish</span>
+                  <span>Qönğiroq qiliş</span>
                 </a>
               </div>
 
@@ -106,7 +106,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                     <div className="flex items-start gap-3 text-sm text-emerald-200">
                       <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
                       <p>
-                        So‘rovingiz yuborildi. Tafsilotlarni kelishish uchun siz bilan bog‘lanamiz.
+                        Sörovingiz yuborildi. Tafsilotlarni kelişiş uçun siz bilan boğlanamiz.
                       </p>
                     </div>
                   ) : (
@@ -176,7 +176,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                       </div>
                       <div>
                         <label htmlFor="cer-note" className="mb-1 block text-xs text-[#D5C6B1]">
-                          Qo‘shimcha izoh
+                          Qöşimça izoh
                         </label>
                         <textarea
                           id="cer-note"
@@ -191,7 +191,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                         disabled={submitting}
                         className="min-h-11 w-full rounded-full bg-[#D9A441] px-6 py-2.5 text-sm font-bold text-[#0C0B09] hover:bg-[#F4C76B] disabled:opacity-60"
                       >
-                        {submitting ? 'Yuborilmoqda...' : 'So‘rov yuborish'}
+                        {submitting ? 'Yuborilmoqda...' : 'Sörov yuboriş'}
                       </button>
                     </form>
                   )}
@@ -202,7 +202,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#8C642F]/40 bg-[#161311] lg:col-span-6">
               <img
                 src={settings.ceremony_image_url || '/images/toy-oshi-kazan.webp'}
-                alt="To‘y va marosimlar uchun katta qozonda osh tayyorlash"
+                alt="Töy va marosimlar uçun katta qozonda oş tayyorlaş"
                 loading="eager"
                 decoding="async"
                 className="h-full w-full object-cover"
@@ -219,7 +219,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-[#D4A017]/30 bg-[#161311] shadow-2xl lg:col-span-5">
               <Image
                 src="/images/chef-mansurbek.webp"
-                alt="Mansurbek Yusupov — Bosh Oshpaz"
+                alt="Mansurbek Yusupov — Boş Oşpaz"
                 fill
                 loading="eager"
                 decoding="async"
@@ -228,14 +228,14 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
               />
               <div className="absolute right-4 bottom-4 left-4 rounded-xl border border-[#D4A017]/40 bg-[#0B0A09]/90 px-4 py-2.5">
                 <p className="text-xs font-bold tracking-wide text-[#F5C144] sm:text-sm">
-                  Mansurbek Yusupov — Bosh Oshpaz
+                  Mansurbek Yusupov — Boş Oşpaz
                 </p>
               </div>
             </div>
 
             <div className="lg:col-span-7">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#D9A441]">
-                OSH ORTIDAGI INSON
+                OŞ ORTIDAGI INSON
               </span>
               <h2 className="mt-2 font-editorial text-3xl leading-tight font-bold text-[#FFF8ED] sm:text-5xl">
                 {settings.founder_name}
@@ -246,22 +246,22 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
 
               <div className="mt-5 space-y-3 text-base leading-relaxed text-[#D5C6B1]">
                 <p>
-                  Xorazmda mehmonni ochiq yuz, samimiy so‘z va to‘kin dasturxon bilan kutib
-                  olishadi. Urganch Zig‘ir Oshi Markazida ham ana shu mehmondo‘stlik an’analarini
+                  Xorazmda mehmonni oçiq yuz, samimiy söz va tökin dasturxon bilan kutib
+                  olişadi. Urganç Ziğir Oşi Markazida ham ana şu mehmondöstlik anʼanalarini
                   davom ettiramiz.
                 </p>
                 <p>
-                  Biz uchun osh shunchaki taom emas. U oila, do‘stlar va yaqinlarni bir dasturxon
+                  Biz uçun oş şunçaki taom emas. U oila, döstlar va yaqinlarni bir dasturxon
                   atrofida jamlaydigan milliy qadriyatdir.
                 </p>
                 <p className="font-medium text-[#FFF8ED]">
-                  Har bir buyurtmaga alohida e’tibor, har bir dasturxonga Xorazm mehri.
+                  Har bir buyurtmaga alohida eʼtibor, har bir dasturxonga Xorazm mehri.
                 </p>
               </div>
 
               <div className="mt-6 border-l-2 border-[#AC4514] pl-4">
                 <p className="font-display-serif text-lg italic text-[#F4C76B]">
-                  Yaxshi oshning siri — unga berilgan mehrda.
+                  Yaxşi oşning siri — unga berilgan mehrda.
                 </p>
               </div>
 
@@ -274,7 +274,7 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                   className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-[#8C642F]/70 bg-[#261C14] px-6 py-3 text-sm font-semibold text-[#FFF8ED] transition-colors hover:border-[#D9A441] hover:text-[#F4C76B]"
                 >
                   <InstagramIcon className="h-4 w-4 text-[#C65A1E]" />
-                  <span>Osh ustasini kuzatish ({settings.instagram_chef_handle})</span>
+                  <span>Oş ustasini kuzatiş ({settings.instagram_chef_handle})</span>
                 </a>
               </div>
             </div>

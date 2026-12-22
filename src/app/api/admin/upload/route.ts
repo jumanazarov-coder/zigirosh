@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Faqat JPG, PNG, WebP yoki AVIF rasmlar qabul qilinadi.' }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: 'Fayl hajmi 5 MB dan oshmasligi kerak.' }, { status: 400 });
+      return NextResponse.json({ error: 'Fayl hajmi 5 MB dan oşmasligi kerak.' }, { status: 400 });
     }
 
     const ext = file.type.split('/')[1] === 'jpeg' ? 'jpg' : file.type.split('/')[1];
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
         upsert: false,
       });
       if (error) {
-        return NextResponse.json({ error: 'Rasmni yuklashda xatolik yuz berdi.' }, { status: 500 });
+        return NextResponse.json({ error: 'Rasmni yuklaşda xatolik yuz berdi.' }, { status: 500 });
       }
       const { data } = sb.storage.from('restaurant-media').getPublicUrl(fileName);
       publicUrl = data.publicUrl;

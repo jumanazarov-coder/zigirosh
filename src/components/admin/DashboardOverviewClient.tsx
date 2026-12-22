@@ -72,7 +72,7 @@ export function DashboardOverviewClient({
       o.order_ref,
       `"${(o.customer_name || '').replace(/"/g, '""')}"`,
       `"${(o.customer_phone || '').replace(/"/g, '""')}"`,
-      o.delivery_method === 'delivery' ? 'Yetkazib berish' : 'Olib ketish',
+      o.delivery_method === 'delivery' ? 'Yetkazib beriş' : 'Olib ketiş',
       `"${(o.delivery_address || '').replace(/"/g, '""')}"`,
       String(o.subtotal_uzs),
       ORDER_STATUS_LABELS[o.status],
@@ -105,9 +105,9 @@ export function DashboardOverviewClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display-serif text-2xl font-bold text-[#FAF6F0]">
-            Boshqaruv paneli
+            Boşqaruv paneli
           </h2>
-          <p className="text-xs text-[#D5C6B1]">Bugungi ko‘rsatkichlar va umumiy statistika</p>
+          <p className="text-xs text-[#D5C6B1]">Bugungi körsatkiçlar va umumiy statistika</p>
         </div>
         <button
           type="button"
@@ -115,7 +115,7 @@ export function DashboardOverviewClient({
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-sm font-bold text-[#0B0A09] hover:bg-[#F5C144]"
         >
           <Download className="h-4 w-4" />
-          <span>CSV yuklab olish</span>
+          <span>CSV yuklab oliş</span>
         </button>
       </div>
 
@@ -142,25 +142,25 @@ export function DashboardOverviewClient({
       {/* Revenue Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[#D4A017]/25 bg-[#161311] p-5">
-          <p className="text-xs text-[#D5C6B1]">Bugungi tushum</p>
+          <p className="text-xs text-[#D5C6B1]">Bugungi tuşum</p>
           <p className="mt-2 text-2xl font-extrabold text-[#FAF6F0]">
             {formatUzs(stats.todayCollectedRevenue)}
           </p>
         </div>
         <div className="rounded-2xl border border-[#D4A017]/25 bg-[#161311] p-5">
-          <p className="text-xs text-[#D5C6B1]">Haftalik tushum</p>
+          <p className="text-xs text-[#D5C6B1]">Haftalik tuşum</p>
           <p className="mt-2 text-2xl font-extrabold text-[#FAF6F0]">
             {formatUzs(stats.weeklyCollectedRevenue)}
           </p>
         </div>
         <div className="rounded-2xl border border-[#D4A017]/25 bg-[#161311] p-5">
-          <p className="text-xs text-[#D5C6B1]">Oylik tushum</p>
+          <p className="text-xs text-[#D5C6B1]">Oylik tuşum</p>
           <p className="mt-2 text-2xl font-extrabold text-[#FAF6F0]">
             {formatUzs(stats.monthlyCollectedRevenue)}
           </p>
         </div>
         <div className="rounded-2xl border border-[#D4A017]/25 bg-[#161311] p-5">
-          <p className="text-xs text-[#D5C6B1]">O‘rtacha buyurtma summasi</p>
+          <p className="text-xs text-[#D5C6B1]">Örtaça buyurtma summasi</p>
           <p className="mt-2 text-2xl font-extrabold text-[#F5C144]">
             {formatUzs(stats.averageOrderValue)}
           </p>
@@ -201,10 +201,10 @@ export function DashboardOverviewClient({
 
         <div className="rounded-2xl border border-[#D4A017]/20 bg-[#161311] p-5 lg:col-span-5">
           <h3 className="font-display-serif text-lg font-bold text-[#FAF6F0]">
-            Eng ko‘p buyurtma qilingan taomlar
+            Eng köp buyurtma qilingan taomlar
           </h3>
           {stats.topProducts.length === 0 ? (
-            <p className="mt-4 text-sm text-[#D5C6B1]">Hozircha buyurtmalar mavjud emas.</p>
+            <p className="mt-4 text-sm text-[#D5C6B1]">Hozirça buyurtmalar mavjud emas.</p>
           ) : (
             <ul className="mt-4 space-y-2.5 text-sm">
               {stats.topProducts.map((tp) => (
@@ -225,19 +225,19 @@ export function DashboardOverviewClient({
       <div className="rounded-2xl border border-[#D4A017]/20 bg-[#161311] p-5">
         <div className="flex items-center justify-between">
           <h3 className="font-display-serif text-lg font-bold text-[#FAF6F0]">
-            So‘nggi buyurtmalar
+            Sönggi buyurtmalar
           </h3>
           <Link
             href="/admin/buyurtmalar"
             prefetch={true}
             className="text-xs font-semibold text-[#D4A017] hover:underline"
           >
-            Barchasini ko‘rish →
+            Barçasini köriş →
           </Link>
         </div>
 
         {orders.length === 0 ? (
-          <p className="mt-4 text-sm text-[#D5C6B1]">Hozircha buyurtmalar mavjud emas.</p>
+          <p className="mt-4 text-sm text-[#D5C6B1]">Hozirça buyurtmalar mavjud emas.</p>
         ) : (
           <div className="mt-4 space-y-2.5">
             {orders.slice(0, 6).map((o) => (

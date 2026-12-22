@@ -9,7 +9,7 @@ import { SettingsAdminClient } from '@/components/admin/SettingsAdminClient';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Sozlamalar | Boshqaruv paneli',
+  title: 'Sozlamalar | Boşqaruv paneli',
   robots: { index: false, follow: false },
 };
 

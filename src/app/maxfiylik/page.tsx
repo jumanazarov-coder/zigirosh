@@ -4,8 +4,8 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Maxfiylik siyosati | Urganch Zig‘ir Oshi Markazi',
-  description: 'Urganch Zig‘ir Oshi Markazi mijozlarining shaxsiy ma’lumotlarini himoya qilish siyosati.',
+  title: 'Maxfiylik siyosati | Urganç Ziğir Oşi Markazi',
+  description: 'Urganç Ziğir Oşi Markazi mijozlarining şaxsiy maʼlumotlarini himoya qiliş siyosati.',
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#D9A441] hover:text-[#F4C76B]"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Bosh sahifaga qaytish</span>
+          <span>Boş sahifaga qaytiş</span>
         </Link>
 
         <div className="mt-6 rounded-3xl border border-[#8C642F]/40 bg-[#19140F] p-6 sm:p-10">
@@ -28,48 +28,48 @@ export default function PrivacyPage() {
 
           <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#D5C6B1] sm:text-base">
             <p>
-              <strong className="text-[#FFF8ED]">Urganch Zig‘ir Oshi Markazi</strong> mijozlarining
-              shaxsiy ma’lumotlarini hurmat qiladi va ularni faqat buyurtmalarni bajarish hamda
-              aloqa o‘rnatish maqsadida qayta ishlaydi.
+              <strong className="text-[#FFF8ED]">Urganç Ziğir Oşi Markazi</strong> mijozlarining
+              şaxsiy maʼlumotlarini hurmat qiladi va ularni faqat buyurtmalarni bajariş hamda
+              aloqa örnatiş maqsadida qayta işlaydi.
             </p>
 
             <div>
               <h2 className="font-display-serif text-lg font-bold text-[#FFF8ED]">
-                1. Qanday ma’lumotlar yig‘iladi?
+                1. Qanday maʼlumotlar yiğiladi?
               </h2>
               <p className="mt-1">
-                Onlayn buyurtma yoki marosim so‘rovi yuborilganda ismingiz, telefon raqamingiz,
-                yetkazib berish tanlansa manzilingiz, mo‘ljal va buyurtma izohingiz saqlanadi.
+                Onlayn buyurtma yoki marosim sörovi yuborilganda ismingiz, telefon raqamingiz,
+                yetkazib beriş tanlansa manzilingiz, möljal va buyurtma izohingiz saqlanadi.
               </p>
             </div>
 
             <div>
               <h2 className="font-display-serif text-lg font-bold text-[#FFF8ED]">
-                2. Ma’lumotlardan foydalanish
+                2. Maʼlumotlardan foydalaniş
               </h2>
               <p className="mt-1">
-                Kiritilgan ma’lumotlar faqat buyurtmangizni tasdiqlash, tayyorlash, yetkazib berish
-                va sizga xizmat ko‘rsatish uchun ishlatiladi. Ma’lumotlar uchinchi shaxslarga
+                Kiritilgan maʼlumotlar faqat buyurtmangizni tasdiqlaş, tayyorlaş, yetkazib beriş
+                va sizga xizmat körsatiş uçun işlatiladi. Maʼlumotlar uçinçi şaxslarga
                 sotilmaydi.
               </p>
             </div>
 
             <div>
               <h2 className="font-display-serif text-lg font-bold text-[#FFF8ED]">
-                3. Buyurtmani kuzatish xavfsizligi
+                3. Buyurtmani kuzatiş xavfsizligi
               </h2>
               <p className="mt-1">
-                Har bir buyurtma uchun maxsus shaxsiy kuzatuv havolasi yaratiladi. Ochiq kuzatuv
-                sahifasida boshqa mijozlarning telefon raqami, ismi yoki manzili ko‘rsatilmaydi.
+                Har bir buyurtma uçun maxsus şaxsiy kuzatuv havolasi yaratiladi. Oçiq kuzatuv
+                sahifasida boşqa mijozlarning telefon raqami, ismi yoki manzili körsatilmaydi.
               </p>
             </div>
 
             <div>
               <h2 className="font-display-serif text-lg font-bold text-[#FFF8ED]">
-                4. Bog‘lanish
+                4. Boğlaniş
               </h2>
               <p className="mt-1">
-                Ma’lumotlaringizni o‘zgartirish yoki o‘chirish bo‘yicha savollar uchun{' '}
+                Maʼlumotlaringizni özgartiriş yoki öçiriş böyiça savollar uçun{' '}
                 <a href="tel:+998975130148" className="font-semibold text-[#F4C76B] underline">
                   +998 (97) 513-01-48
                 </a>{' '}

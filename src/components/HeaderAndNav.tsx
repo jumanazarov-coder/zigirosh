@@ -14,7 +14,7 @@ interface HeaderAndNavProps {
 }
 
 const NAV_LINKS = [
-  { href: '#bosh-sahifa', label: 'Bosh sahifa' },
+  { href: '#bosh-sahifa', label: 'Boş sahifa' },
   { href: '#taomlar', label: 'Taomlar' },
   { href: '#osh-ustasi', label: 'Usta haqida' },
   { href: '#marosimlar', label: 'Marosimlar' },
@@ -70,7 +70,7 @@ export function HeaderAndNav({ settings, onOpenOrderChoice }: HeaderAndNavProps)
             <a
               href={formatPhoneHref(settings.primary_phone)}
               onClick={() => trackEvent('phone_click', { location: 'header_mobile' })}
-              aria-label="Qo‘ng‘iroq qilish"
+              aria-label="Qönğiroq qiliş"
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#19140F] text-[#F4C76B] transition-colors hover:border-[#D9A441] sm:hidden"
             >
               <Phone className="h-4 w-4" />
@@ -99,13 +99,13 @@ export function HeaderAndNav({ settings, onOpenOrderChoice }: HeaderAndNavProps)
               }}
               className="hidden h-11 shrink-0 items-center justify-center rounded-full bg-[#D9A441] px-5 text-sm font-bold text-[#0C0B09] transition-all duration-200 hover:bg-[#F4C76B] active:scale-[0.98] sm:inline-flex"
             >
-              Buyurtma berish
+              Buyurtma beriş
             </button>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Menyuni ochish"
+              aria-label="Menyuni oçiş"
               aria-expanded={mobileMenuOpen}
               className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#19140F] text-[#FFF8ED] lg:hidden"
             >
@@ -164,7 +164,7 @@ export function HeaderAndNav({ settings, onOpenOrderChoice }: HeaderAndNavProps)
               className="flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-full border border-[#D4A017]/40 bg-[#161311] px-3 text-xs font-bold text-[#F5C144] active:bg-[#261C14] sm:text-sm"
             >
               <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">Qo‘ng‘iroq qilish</span>
+              <span className="truncate">Qönğiroq qiliş</span>
             </a>
 
             <a

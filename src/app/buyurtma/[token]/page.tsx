@@ -9,7 +9,7 @@ import type { OrderStatus } from '@/types/database';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Buyurtma holati | Urganch Zig‘ir Oshi Markazi',
+  title: 'Buyurtma holati | Urganç Ziğir Oşi Markazi',
   robots: { index: false, follow: false },
 };
 
@@ -39,13 +39,13 @@ export default async function OrderTrackingPage({
         <XCircle className="h-12 w-12 text-rose-400" />
         <h1 className="mt-4 font-editorial text-3xl font-bold">Buyurtma topilmadi</h1>
         <p className="mt-2 max-w-md text-sm text-[#D5C6B1]">
-          Ushbu kuzatuv havolasi yaroqsiz yoki eskirgan. Savollar bo‘lsa, bizga qo‘ng‘iroq qiling.
+          Uşbu kuzatuv havolasi yaroqsiz yoki eskirgan. Savollar bölsa, bizga qönğiroq qiling.
         </p>
         <Link
           href="/"
           className="mt-6 rounded-full bg-[#D9A441] px-6 py-3 text-sm font-bold text-[#0C0B09]"
         >
-          Bosh sahifaga qaytish
+          Boş sahifaga qaytiş
         </Link>
       </div>
     );
@@ -62,7 +62,7 @@ export default async function OrderTrackingPage({
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#D9A441] hover:text-[#F4C76B]"
         >
           <ArrowLeft className="h-4 w-4" />
-          <span>Bosh sahifaga qaytish</span>
+          <span>Boş sahifaga qaytiş</span>
         </Link>
 
         <div className="mt-6 rounded-3xl border border-[#8C642F]/45 bg-[#19140F] p-6 sm:p-8">
@@ -87,7 +87,7 @@ export default async function OrderTrackingPage({
           {/* Visual Timeline */}
           {isCancelled ? (
             <div className="my-6 rounded-2xl border border-rose-500/40 bg-rose-950/30 p-4 text-sm text-rose-200">
-              Ushbu buyurtma bekor qilingan. Tafsilotlar uchun operator bilan bog‘laning.
+              Uşbu buyurtma bekor qilingan. Tafsilotlar uçun operator bilan boğlaning.
             </div>
           ) : (
             <div className="my-7 space-y-3">
@@ -130,7 +130,7 @@ export default async function OrderTrackingPage({
                         {step.label}
                       </p>
                     </div>
-                    {idx < arr.length - 1 && <span className="sr-only">keyingi bosqich</span>}
+                    {idx < arr.length - 1 && <span className="sr-only">keyingi bosqiç</span>}
                   </div>
                 );
               })}
@@ -172,7 +172,7 @@ export default async function OrderTrackingPage({
           {/* Contact */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#8C642F]/30 bg-[#0C0B09] p-4">
             <p className="text-xs text-[#D5C6B1]">
-              Savollar yoki o‘zgartirishlar uchun operatorimiz bilan bog‘laning:
+              Savollar yoki özgartirişlar uçun operatorimiz bilan boğlaning:
             </p>
             <a
               href={formatPhoneHref(siteData.settings.primary_phone)}

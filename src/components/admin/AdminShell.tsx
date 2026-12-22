@@ -29,7 +29,7 @@ export interface AdminInfo {
 }
 
 const ADMIN_NAV = [
-  { href: '/admin', label: 'Boshqaruv paneli', icon: LayoutDashboard },
+  { href: '/admin', label: 'Boşqaruv paneli', icon: LayoutDashboard },
   { href: '/admin/buyurtmalar', label: 'Buyurtmalar', icon: ClipboardList },
   { href: '/admin/taomlar', label: 'Taomlar', icon: UtensilsCrossed },
   { href: '/admin/sozlamalar', label: 'Sozlamalar', icon: Settings },
@@ -91,14 +91,14 @@ export function AdminShell({
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
-        setLoginError(data.error || 'Login yoki parol noto‘g‘ri.');
+        setLoginError(data.error || 'Login yoki parol notöğri.');
         setLoginLoading(false);
         return;
       }
       setAdmin(data.admin);
       window.location.assign(pathname || '/admin');
     } catch {
-      setLoginError('Internet aloqasini tekshiring.');
+      setLoginError('Internet aloqasini tekşiring.');
     } finally {
       setLoginLoading(false);
     }
@@ -123,14 +123,14 @@ export function AdminShell({
           <div className="text-center">
             <img
               src="/images/logo.png"
-              alt="Urganch Zig‘ir Oshi Markazi"
+              alt="Urganç Ziğir Oşi Markazi"
               className="mx-auto mb-4 h-16 w-16 rounded-full object-contain drop-shadow-[0_4px_16px_rgba(212,160,23,0.3)]"
             />
             <h1 className="font-editorial text-3xl font-bold text-[#FAF6F0]">
-              Boshqaruv paneli
+              Boşqaruv paneli
             </h1>
             <p className="mt-1.5 text-sm text-[#D5C6B1]">
-              Urganch Zig‘ir Oshi Markazi — xodimlar uchun
+              Urganç Ziğir Oşi Markazi — xodimlar uçun
             </p>
           </div>
 
@@ -190,7 +190,7 @@ export function AdminShell({
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}
+                  aria-label={showPassword ? 'Parolni yaşiriş' : 'Parolni körsatiş'}
                   className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#D5C6B1]/70 transition-colors hover:text-[#F5C144]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -206,7 +206,7 @@ export function AdminShell({
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded border-[#D4A017]/40 bg-[#0B0A09] accent-[#D4A017]"
                 />
-                <span>Loginni eslab qolish</span>
+                <span>Loginni eslab qoliş</span>
               </label>
               <span className="inline-flex items-center gap-1 text-[11px] text-[#D5C6B1]/70">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#D4A017]/80" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function AdminShell({
                   <span>Kirilmoqda...</span>
                 </>
               ) : (
-                <span>Kirish</span>
+                <span>Kiriş</span>
               )}
             </button>
 
@@ -234,7 +234,7 @@ export function AdminShell({
               className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#D4A017]/30 bg-[#0B0A09]/70 px-5 py-2.5 text-sm font-semibold text-[#D5C6B1] transition-colors hover:border-[#D4A017] hover:text-[#F5C144]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Asosiy saytga qaytish</span>
+              <span>Asosiy saytga qaytiş</span>
             </Link>
           </form>
         </div>
@@ -247,7 +247,7 @@ export function AdminShell({
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[#D4A017]/20 bg-[#161311] lg:flex">
         <div className="border-b border-[#D4A017]/20 p-5">
-          <BrandLogo businessName="Urganch Zig‘ir Oshi Markazi" variant="admin" />
+          <BrandLogo businessName="Urganç Ziğir Oşi Markazi" variant="admin" />
         </div>
 
         <nav aria-label="Admin navigatsiya" className="flex-1 space-y-1.5 p-3">
@@ -279,7 +279,7 @@ export function AdminShell({
             className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 text-sm font-semibold text-rose-300 hover:bg-rose-950/40"
           >
             <LogOut className="h-4 w-4" />
-            <span>Chiqish</span>
+            <span>Çiqiş</span>
           </button>
         </div>
       </aside>
@@ -291,13 +291,13 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              aria-label="Menyuni ochish"
+              aria-label="Menyuni oçiş"
               className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D4A017]/30 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="lg:hidden">
-              <BrandLogo businessName="Urganch Zig‘ir Oshi Markazi" variant="admin" />
+              <BrandLogo businessName="Urganç Ziğir Oşi Markazi" variant="admin" />
             </div>
             <h1 className="hidden font-display-serif text-xl font-bold lg:block">{title}</h1>
           </div>
@@ -308,7 +308,7 @@ export function AdminShell({
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center rounded-xl border border-[#D4A017]/30 bg-[#0B0A09] px-4 text-xs font-semibold text-[#F5C144] hover:border-[#D4A017]"
           >
-            Saytni ko‘rish
+            Saytni köriş
           </a>
         </header>
 
@@ -328,10 +328,10 @@ export function AdminShell({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-[#D4A017]/20 pb-3">
-              <BrandLogo businessName="Urganch Zig‘ir Oshi Markazi" variant="admin" />
+              <BrandLogo businessName="Urganç Ziğir Oşi Markazi" variant="admin" />
               <button
                 type="button"
-                aria-label="Yopish"
+                aria-label="Yopiş"
                 onClick={() => setMobileNavOpen(false)}
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl"
               >
@@ -366,7 +366,7 @@ export function AdminShell({
               className="mt-4 flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 text-sm font-semibold text-rose-300"
             >
               <LogOut className="h-4 w-4" />
-              <span>Chiqish</span>
+              <span>Çiqiş</span>
             </button>
           </aside>
         </div>

@@ -11,7 +11,7 @@ export async function GET() {
     });
   } catch {
     return NextResponse.json(
-      { error: 'Xatolik yuz berdi. Iltimos, qayta urinib ko‘ring.' },
+      { error: 'Xatolik yuz berdi. Iltimos, qayta urinib köring.' },
       { status: 500 }
     );
   }
