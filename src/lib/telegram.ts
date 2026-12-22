@@ -2,9 +2,19 @@ import type { Order } from '@/types/database';
 import { formatUzs, ORDER_STATUS_LABELS } from '@/lib/format';
 import { updateNotificationJobStatus } from '@/lib/db/repository';
 
+function stripOuterQuotes(val: string): string {
+  const t = val.trim();
+  if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+    return t.slice(1, -1).trim();
+  }
+  return t;
+}
+
 function getTelegramCredentials(): { token: string; chatId: string } {
-  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  const chatId = (process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim();
+  const token = stripOuterQuotes(process.env.TELEGRAM_BOT_TOKEN || '');
+  const chatId = stripOuterQuotes(
+    process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || ''
+  );
   return { token, chatId };
 }
 
@@ -13,19 +23,31 @@ export function isTelegramConfigured(): boolean {
   return Boolean(token && chatId);
 }
 
+export interface TelegramDispatchResult {
+  ok: boolean;
+  skippedReason?: string;
+  error?: string;
+  messageId?: string;
+  hasToken: boolean;
+  hasChatId: boolean;
+  chatIdTail?: string;
+}
+
 export function formatTelegramOrderMessage(order: Order): string {
   const itemsLines = (order.items || [])
-    .map(
-      (it) =>
-        `• ${it.product_name_snapshot}${it.variant_label_snapshot ? ` (${it.variant_label_snapshot})` : ''} × ${it.quantity} ${it.unit_snapshot} — ${formatUzs(it.line_total_uzs)}`
-    )
+    .map((it) => {
+      const name = escapeHtml(String(it.product_name_snapshot || ''));
+      const variant = it.variant_label_snapshot ? ` (${escapeHtml(String(it.variant_label_snapshot))})` : '';
+      const unit = escapeHtml(String(it.unit_snapshot || ''));
+      return `• ${name}${variant} × ${it.quantity} ${unit} — ${formatUzs(it.line_total_uzs)}`;
+    })
     .join('\n');
 
   const deliveryType = order.delivery_method === 'delivery' ? 'Yetkazib beriş' : 'Özim olib ketaman';
+  const addressVal = order.delivery_address ? escapeHtml(order.delivery_address) : 'Körsatilmagan';
+  const landmarkVal = order.landmark ? ` (Möljal: ${escapeHtml(order.landmark)})` : '';
   const addressLine =
-    order.delivery_method === 'delivery'
-      ? `\nManzil: ${order.delivery_address || 'Körsatilmagan'}${order.landmark ? ` (Möljal: ${order.landmark})` : ''}`
-      : '';
+    order.delivery_method === 'delivery' ? `\nManzil: ${addressVal}${landmarkVal}` : '';
   const requestedTime =
     order.requested_time_type === 'scheduled' && order.requested_time_value
       ? order.requested_time_value
@@ -34,7 +56,7 @@ export function formatTelegramOrderMessage(order: Order): string {
   return [
     '<b>YANGI BUYURTMA</b>',
     '',
-    `<b>Buyurtma raqami:</b> ${order.order_ref}`,
+    `<b>Buyurtma raqami:</b> ${escapeHtml(order.order_ref)}`,
     `<b>Mijoz:</b> ${escapeHtml(order.customer_name)}`,
     `<b>Telefon:</b> ${escapeHtml(order.customer_phone)}`,
     '',
@@ -45,7 +67,7 @@ export function formatTelegramOrderMessage(order: Order): string {
     `<b>Buyurtma turi:</b> ${deliveryType}${addressLine}`,
     `<b>Kerakli vaqt:</b> ${escapeHtml(requestedTime)}`,
     `<b>Izoh:</b> ${order.customer_note ? escapeHtml(order.customer_note) : 'Yöq'}`,
-    `<b>Holati:</b> ${ORDER_STATUS_LABELS[order.status]}`,
+    `<b>Holati:</b> ${escapeHtml(ORDER_STATUS_LABELS[order.status] || order.status)}`,
   ].join('\n');
 }
 
@@ -53,15 +75,28 @@ function escapeHtml(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export async function dispatchTelegramOrderNotification(order: Order): Promise<void> {
+export async function dispatchTelegramOrderNotification(
+  order: Order
+): Promise<TelegramDispatchResult> {
   const { token, chatId } = getTelegramCredentials();
+  const chatIdTail = chatId ? chatId.slice(-6) : undefined;
 
   if (!token || !chatId) {
-    console.warn(
-      '[Telegram] Notification skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not configured.'
-    );
-    await updateNotificationJobStatus(order.id, 'skipped', 'Telegram credentials not configured').catch(() => {});
-    return;
+    const skippedReason = !token && !chatId
+      ? 'Missing TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID'
+      : !token
+      ? 'Missing TELEGRAM_BOT_TOKEN'
+      : 'Missing TELEGRAM_CHAT_ID';
+    const result: TelegramDispatchResult = {
+      ok: false,
+      skippedReason,
+      hasToken: Boolean(token),
+      hasChatId: Boolean(chatId),
+      chatIdTail,
+    };
+    console.log('[Telegram] dispatch result:', JSON.stringify(result));
+    await updateNotificationJobStatus(order.id, 'skipped', skippedReason).catch(() => {});
+    return result;
   }
 
   const text = formatTelegramOrderMessage(order);
@@ -99,15 +134,19 @@ export async function dispatchTelegramOrderNotification(order: Order): Promise<v
         description?: string;
       };
       if (res.ok && json.ok) {
-        await updateNotificationJobStatus(
-          order.id,
-          'sent',
-          undefined,
-          String(json.result?.message_id || '')
-        ).catch((err) => {
+        const messageId = String(json.result?.message_id || '');
+        await updateNotificationJobStatus(order.id, 'sent', undefined, messageId).catch((err) => {
           console.error('[Telegram] Failed to mark notification job sent:', err);
         });
-        return;
+        const result: TelegramDispatchResult = {
+          ok: true,
+          messageId,
+          hasToken: true,
+          hasChatId: true,
+          chatIdTail,
+        };
+        console.log('[Telegram] dispatch result:', JSON.stringify(result));
+        return result;
       }
       lastError = `HTTP ${res.status}${json.error_code ? ` (${json.error_code})` : ''}: ${
         json.description || JSON.stringify(json)
@@ -125,4 +164,13 @@ export async function dispatchTelegramOrderNotification(order: Order): Promise<v
   }
 
   await updateNotificationJobStatus(order.id, 'failed', lastError).catch(() => {});
+  const result: TelegramDispatchResult = {
+    ok: false,
+    error: lastError,
+    hasToken: true,
+    hasChatId: true,
+    chatIdTail,
+  };
+  console.log('[Telegram] dispatch result:', JSON.stringify(result));
+  return result;
 }

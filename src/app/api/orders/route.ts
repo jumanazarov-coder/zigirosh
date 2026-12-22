@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createOrderAtomic } from '@/lib/db/repository';
 import { formatUzbekPhoneDisplay, normalizeUzbekPhone } from '@/lib/format';
 import { checkRateLimit } from '@/lib/rate-limit';
-import { dispatchTelegramOrderNotification } from '@/lib/telegram';
+import { dispatchTelegramOrderNotification, type TelegramDispatchResult } from '@/lib/telegram';
 
 export async function POST(req: NextRequest) {
   try {
@@ -63,11 +63,30 @@ export async function POST(req: NextRequest) {
       items: body.items,
     });
 
+    let telegramDebug: TelegramDispatchResult;
     if (!isDuplicate) {
       // Must be awaited BEFORE returning NextResponse.json() on Vercel serverless
-      await dispatchTelegramOrderNotification(order).catch((err) => {
+      telegramDebug = await dispatchTelegramOrderNotification(order).catch((err) => {
+        const msg = err instanceof Error ? err.message : 'Unexpected dispatch error';
         console.error('[POST /api/orders] Telegram dispatch error:', err);
+        return {
+          ok: false,
+          error: msg,
+          hasToken: Boolean((process.env.TELEGRAM_BOT_TOKEN || '').trim()),
+          hasChatId: Boolean(
+            (process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim()
+          ),
+        };
       });
+    } else {
+      telegramDebug = {
+        ok: false,
+        skippedReason: 'duplicate_order',
+        hasToken: Boolean((process.env.TELEGRAM_BOT_TOKEN || '').trim()),
+        hasChatId: Boolean(
+          (process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim()
+        ),
+      };
     }
 
     return NextResponse.json(
@@ -77,6 +96,7 @@ export async function POST(req: NextRequest) {
         orderRef: order.order_ref,
         trackingToken: order.tracking_token,
         subtotalUzs: order.subtotal_uzs,
+        telegramDebug,
       },
       { status: isDuplicate ? 200 : 201 }
     );
