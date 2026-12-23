@@ -25,8 +25,9 @@ import { trackEvent } from '@/lib/analytics';
 import { BrandLogo, InstagramIcon } from './BrandLogo';
 
 // Easily editable location & developer contact constants
-const YANDEX_MAP_LAT = 41.5500;
-const YANDEX_MAP_LON = 60.6333;
+const YANDEX_MAP_LAT = 41.576597;
+const YANDEX_MAP_LON = 60.609009;
+const YANDEX_NAVIGATOR_URL = `https://yandex.uz/maps/?rtext=~${YANDEX_MAP_LAT}%2C${YANDEX_MAP_LON}&rtt=auto`;
 const DEVELOPER_TELEGRAM_URL = 'https://t.me/urganch_zigir_palov';
 
 interface GalleryReviewsFaqLocationProps {
@@ -322,7 +323,7 @@ export function GalleryReviewsFaqLocation({
                 <div className="relative z-0 h-[300px] w-full md:h-[380px]">
                   <iframe
                     title="Urganç Ziğir Oşi Markazi — Yandex Xarita"
-                    src={`https://yandex.uz/map-widget/v1/?ll=${YANDEX_MAP_LON}%2C${YANDEX_MAP_LAT}&z=15&pt=${YANDEX_MAP_LON},${YANDEX_MAP_LAT},pm2rdm`}
+                    src={`https://yandex.uz/map-widget/v1/?ll=${YANDEX_MAP_LON}%2C${YANDEX_MAP_LAT}&z=16&pt=${YANDEX_MAP_LON},${YANDEX_MAP_LAT},pm2rdm`}
                     className="h-full w-full border-0"
                     loading="lazy"
                     allowFullScreen
@@ -330,22 +331,22 @@ export function GalleryReviewsFaqLocation({
                 </div>
                 <div className="border-t border-[#D4A017]/20 p-5 sm:p-6">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#D4A017]">
-                    XORAZM • URGANÇ
+                    XORAZM • URGANCH
                   </p>
                   <h3 className="mt-1 font-display-serif text-xl font-bold text-[#FAF6F0]">
-                    Eski maşina bozori röparasi
+                    Eski mashina bozori ro‘parasi
                   </h3>
                   <p className="mt-1.5 text-sm text-[#D5C6B1]">{settings.address_full}</p>
                   <div className="mt-4 flex flex-wrap gap-2.5">
                     <a
-                      href={settings.yandex_maps_url}
+                      href={YANDEX_NAVIGATOR_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackEvent('directions_click', { provider: 'yandex_navigator' })}
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D4A017] px-5 py-2.5 text-xs font-bold text-[#0B0A09] hover:bg-[#F5C144]"
                     >
                       <MapPin className="h-4 w-4" />
-                      <span>Yandex Navigatorʼda oçiş</span>
+                      <span>Yandex Navigator’da ochish</span>
                     </a>
                     <a
                       href={formatPhoneHref(settings.delivery_phone)}
