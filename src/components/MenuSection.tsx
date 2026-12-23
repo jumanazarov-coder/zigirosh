@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { BusinessSettings, Category, Product, ProductVariant } from '@/types/database';
-import { formatPhoneHref, formatUzs, IMAGE_SOURCE_LABELS } from '@/lib/format';
+import { formatPhoneHref, formatUzs } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 import { useCart } from './CartContext';
 
@@ -578,9 +578,6 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                 sizes="(max-width: 640px) 100vw, 560px"
                 className="object-cover"
               />
-              <span className="absolute right-2.5 bottom-2.5 rounded-full bg-[#0C0B09]/80 px-2.5 py-1 text-[11px] text-[#D5C6B1]">
-                {IMAGE_SOURCE_LABELS[activeProduct.image_source_type] || 'Illyustrativ surat'}
-              </span>
             </div>
 
             <p className="mt-4 text-sm leading-relaxed text-[#D5C6B1]">
