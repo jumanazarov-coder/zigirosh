@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import {
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
       await writeAuditLog(admin.email, 'toggle_testimonial', 'testimonial', body.id, { is_approved: body.is_approved });
     }
 
+    revalidatePath('/');
     return NextResponse.json({ ok: true });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;

@@ -448,22 +448,91 @@ export interface CreateOrderInput {
   }>;
 }
 
+async function getProductsForOrderValidation(
+  productIds: string[],
+  variantIds: string[]
+): Promise<Map<string, Product>> {
+  const uniqueProdIds = Array.from(new Set(productIds.filter(Boolean)));
+  const uniqueVarIds = Array.from(new Set(variantIds.filter(Boolean)));
+
+  if (isSupabaseConfigured()) {
+    const sb = getSupabaseAdminClient();
+    const [{ data: prodRows, error: prodErr }, varRes] = await Promise.all([
+      sb.from('products').select('*').in('id', uniqueProdIds),
+      uniqueVarIds.length > 0
+        ? sb.from('product_variants').select('*').in('id', uniqueVarIds)
+        : Promise.resolve({ data: [] as Record<string, unknown>[], error: null }),
+    ]);
+
+    if (prodErr) {
+      throw new Error(`Taomlarni tekşirişda xatolik: ${prodErr.message}`);
+    }
+
+    const variantsByProduct = new Map<string, ProductVariant[]>();
+    ((varRes.data || []) as Record<string, unknown>[]).forEach((v) => {
+      const mv = mapVariantRow(v);
+      const list = variantsByProduct.get(mv.product_id) || [];
+      list.push(mv);
+      variantsByProduct.set(mv.product_id, list);
+    });
+
+    const map = new Map<string, Product>();
+    ((prodRows || []) as Record<string, unknown>[]).forEach((row) => {
+      const p = mapProductRow(row, variantsByProduct.get(String(row.id)) || []);
+      map.set(p.id, p);
+    });
+    return map;
+  }
+
+  const db = tryGetSqliteDb();
+  if (!db) {
+    return new Map(FALLBACK_PUBLIC_DATA.products.map((p) => [p.id, p]));
+  }
+  const placeholders = uniqueProdIds.map(() => '?').join(',');
+  const prodRows = uniqueProdIds.length
+    ? (db.prepare(`SELECT * FROM products WHERE id IN (${placeholders})`).all(...uniqueProdIds) as Array<Record<string, unknown>>)
+    : [];
+  const varRows = uniqueVarIds.length
+    ? (db
+        .prepare(`SELECT * FROM product_variants WHERE id IN (${uniqueVarIds.map(() => '?').join(',')})`)
+        .all(...uniqueVarIds) as Array<Record<string, unknown>>)
+    : [];
+
+  const variantsByProduct = new Map<string, ProductVariant[]>();
+  varRows.forEach((v) => {
+    const mv = mapVariantRow(v);
+    const list = variantsByProduct.get(mv.product_id) || [];
+    list.push(mv);
+    variantsByProduct.set(mv.product_id, list);
+  });
+
+  const map = new Map<string, Product>();
+  prodRows.forEach((row) => {
+    const p = mapProductRow(row, variantsByProduct.get(String(row.id)) || []);
+    map.set(p.id, p);
+  });
+  return map;
+}
+
 export async function createOrderAtomic(input: CreateOrderInput): Promise<{ order: Order; isDuplicate: boolean }> {
   if (!input.items || input.items.length === 0) {
     throw new Error('Savatingiz hozirça böş.');
   }
 
-  // Validate idempotency key first
-  if (input.idempotencyKey) {
-    const existing = await findOrderByIdempotencyKey(input.idempotencyKey);
-    if (existing) {
-      return { order: existing, isDuplicate: true };
-    }
-  }
+  const requestedProductIds = input.items.map((it) => it.productId);
+  const requestedVariantIds = input.items
+    .map((it) => it.variantId)
+    .filter((v): v is string => Boolean(v));
 
-  // Load authoritative products & variants from DB
-  const siteData = await getPublicSiteData();
-  const productMap = new Map(siteData.products.map((p) => [p.id, p]));
+  // Run idempotency check and lean catalog lookup in parallel (1 round-trip instead of 2)
+  const [existing, productMap] = await Promise.all([
+    input.idempotencyKey ? findOrderByIdempotencyKey(input.idempotencyKey) : Promise.resolve(null),
+    getProductsForOrderValidation(requestedProductIds, requestedVariantIds),
+  ]);
+
+  if (existing) {
+    return { order: existing, isDuplicate: true };
+  }
 
   const resolvedItems: Array<{
     productId: string;
@@ -582,7 +651,25 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
       line_total_uzs: it.lineTotalUzs,
     }));
 
-    const { error: itemsErr } = await sb.from('order_items').insert(itemsPayload);
+    const [{ error: itemsErr }, { error: histErr }, { error: notifErr }] = await Promise.all([
+      sb.from('order_items').insert(itemsPayload),
+      sb.from('order_status_history').insert({
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        status: 'new',
+        note_uz: 'Buyurtma mijoz tomonidan yuborildi',
+        changed_by: 'customer',
+      }),
+      sb.from('notification_jobs').insert({
+        id: crypto.randomUUID(),
+        channel: 'telegram',
+        event_type: 'new_order',
+        reference_id: orderId,
+        payload: { orderRef, subtotalUzs },
+        status: 'pending',
+      }),
+    ]);
+
     if (itemsErr) {
       console.error('[createOrderAtomic] Supabase order_items insert failed:', itemsErr);
       await sb.from('orders').delete().eq('id', orderId);
@@ -591,26 +678,9 @@ export async function createOrderAtomic(input: CreateOrderInput): Promise<{ orde
         .join(' ');
       throw new Error(`Buyurtma tarkibini saqlaşda xatolik yuz berdi: ${itemDetail}`);
     }
-
-    const { error: histErr } = await sb.from('order_status_history').insert({
-      id: crypto.randomUUID(),
-      order_id: orderId,
-      status: 'new',
-      note_uz: 'Buyurtma mijoz tomonidan yuborildi',
-      changed_by: 'customer',
-    });
     if (histErr) {
       console.error('[createOrderAtomic] order_status_history insert warning:', histErr);
     }
-
-    const { error: notifErr } = await sb.from('notification_jobs').insert({
-      id: crypto.randomUUID(),
-      channel: 'telegram',
-      event_type: 'new_order',
-      reference_id: orderId,
-      payload: { orderRef, subtotalUzs },
-      status: 'pending',
-    });
     if (notifErr) {
       console.error('[createOrderAtomic] notification_jobs insert warning:', notifErr);
     }

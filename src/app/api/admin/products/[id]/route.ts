@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { updateProductAdmin, writeAuditLog } from '@/lib/db/repository';
@@ -20,6 +21,7 @@ export async function PATCH(
       updateProductAdmin(id, patch),
       writeAuditLog(admin.email, 'update_product', 'product', id, patch as Record<string, unknown>).catch(() => {}),
     ]);
+    revalidatePath('/');
     return NextResponse.json({ ok: true, product: updated });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;

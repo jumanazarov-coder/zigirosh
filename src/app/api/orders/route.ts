@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createOrderAtomic } from '@/lib/db/repository';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { createOrderAtomic, updateNotificationJobStatus } from '@/lib/db/repository';
 import { formatUzbekPhoneDisplay, normalizeUzbekPhone } from '@/lib/format';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { dispatchTelegramOrderNotification, type TelegramDispatchResult } from '@/lib/telegram';
@@ -65,8 +65,11 @@ export async function POST(req: NextRequest) {
 
     let telegramDebug: TelegramDispatchResult;
     if (!isDuplicate) {
-      // Must be awaited BEFORE returning NextResponse.json() on Vercel serverless
-      telegramDebug = await dispatchTelegramOrderNotification(order).catch((err) => {
+      // Await Telegram sendMessage before returning NextResponse.json(),
+      // and defer DB status logging via after() so customer response returns faster.
+      telegramDebug = await dispatchTelegramOrderNotification(order, {
+        deferJobUpdate: true,
+      }).catch((err) => {
         const msg = err instanceof Error ? err.message : 'Unexpected dispatch error';
         console.error('[POST /api/orders] Telegram dispatch error:', err);
         return {
@@ -77,6 +80,17 @@ export async function POST(req: NextRequest) {
             (process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || '').trim()
           ),
         };
+      });
+
+      const debugSnap = telegramDebug;
+      after(async () => {
+        const jobStatus = debugSnap.ok ? 'sent' : debugSnap.skippedReason ? 'skipped' : 'failed';
+        await updateNotificationJobStatus(
+          order.id,
+          jobStatus,
+          debugSnap.error || debugSnap.skippedReason,
+          debugSnap.messageId
+        ).catch(() => {});
       });
     } else {
       telegramDebug = {

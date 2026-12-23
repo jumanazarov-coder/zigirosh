@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Loader2,
   Minus,
   Phone,
   Plus,
@@ -56,6 +56,26 @@ export function CartDrawer({ settings }: CartDrawerProps) {
   } | null>(null);
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem('zigir_checkout_profile_v1');
+      if (raw) {
+        const saved = JSON.parse(raw) as {
+          name?: string;
+          phone?: string;
+          method?: 'delivery' | 'pickup';
+          address?: string;
+        };
+        if (saved.name) setCustomerName(saved.name);
+        if (saved.phone) setCustomerPhone(formatUzbekPhoneInput(saved.phone));
+        if (saved.method === 'pickup' || saved.method === 'delivery') setDeliveryMethod(saved.method);
+        if (saved.address) setDeliveryAddress(saved.address);
+      }
+    } catch {
+      // ignore storage read errors
+    }
+  }, []);
+
+  useEffect(() => {
     if (isOpen && step === 'checkout' && !idempotencyKey) {
       setIdempotencyKey(`ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     }
@@ -69,8 +89,16 @@ export function CartDrawer({ settings }: CartDrawerProps) {
     e.preventDefault();
     if (submitting) return;
     setErrorMsg(null);
+    if (customerName.trim().length < 2) {
+      setErrorMsg('Ismingizni kiriting.');
+      return;
+    }
     if (!normalizeUzbekPhone(customerPhone)) {
       setErrorMsg('Telefon raqamingizni töliq kiriting (+998 XX XXX XX XX).');
+      return;
+    }
+    if (deliveryMethod === 'delivery' && deliveryAddress.trim().length < 4) {
+      setErrorMsg('Yetkazib beriş manzilini kiriting.');
       return;
     }
     setSubmitting(true);
@@ -111,6 +139,19 @@ export function CartDrawer({ settings }: CartDrawerProps) {
         return;
       }
 
+      try {
+        localStorage.setItem(
+          'zigir_checkout_profile_v1',
+          JSON.stringify({
+            name: customerName.trim(),
+            phone: customerPhone,
+            method: deliveryMethod,
+            address: deliveryAddress.trim(),
+          })
+        );
+      } catch {
+        // ignore storage quota
+      }
       trackEvent('order_submitted', { subtotal: data.subtotalUzs || subtotalUzs });
       setOrderResult({
         orderRef: data.orderRef || '',
@@ -227,7 +268,7 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                   onClick={resetAndClose}
                   className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#D4A017]/20 px-6 py-3 text-sm font-semibold text-[#D5C6B1]"
                 >
-                  Asosiy sahifaga qaytish
+                  Asosiy sahifaga qaytiş
                 </button>
               </div>
             </div>
@@ -255,15 +296,20 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                   key={item.key}
                   className="flex gap-3.5 rounded-2xl border border-[#D4A017]/25 bg-[#0B0A09] p-3.5"
                 >
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                    <Image
-                      src={item.imageUrl}
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#19140F]">
+                    <img
+                      src={item.imageUrl || '/images/zigir-osh.webp'}
                       alt={item.nameUz}
-                      fill
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
-                      sizes="80px"
-                      className="object-cover"
+                      onError={(e) => {
+                        const t = e.currentTarget;
+                        if (!t.dataset.fallback) {
+                          t.dataset.fallback = '1';
+                          t.src = '/images/zigir-osh.webp';
+                        }
+                      }}
+                      className="h-full w-full object-cover"
                     />
                   </div>
                   <div className="flex flex-1 flex-col">
@@ -469,9 +515,16 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                 type="submit"
                 form="checkout-form"
                 disabled={submitting}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#D4A017] px-6 py-3.5 text-base font-bold text-[#0B0A09] transition-colors hover:bg-[#F5C144] disabled:opacity-60"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#D4A017] px-6 py-3.5 text-base font-bold text-[#0B0A09] transition-all hover:bg-[#F5C144] active:scale-[0.98] disabled:opacity-60"
               >
-                {submitting ? 'Buyurtmangiz yuborilmoqda...' : 'Buyurtmani yuboriş'}
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Buyurtmangiz yuborilmoqda...</span>
+                  </>
+                ) : (
+                  <span>Buyurtmani yuboriş</span>
+                )}
               </button>
             )}
           </div>

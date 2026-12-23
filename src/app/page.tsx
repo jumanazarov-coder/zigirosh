@@ -2,7 +2,7 @@ import React from 'react';
 import { getPublicSiteData } from '@/lib/db/repository';
 import { PublicStorefront } from '@/components/PublicStorefront';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const data = await getPublicSiteData();

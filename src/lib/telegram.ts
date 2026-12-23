@@ -76,7 +76,8 @@ function escapeHtml(str: string): string {
 }
 
 export async function dispatchTelegramOrderNotification(
-  order: Order
+  order: Order,
+  options?: { deferJobUpdate?: boolean }
 ): Promise<TelegramDispatchResult> {
   const { token, chatId } = getTelegramCredentials();
   const chatIdTail = chatId ? chatId.slice(-6) : undefined;
@@ -95,7 +96,9 @@ export async function dispatchTelegramOrderNotification(
       chatIdTail,
     };
     console.log('[Telegram] dispatch result:', JSON.stringify(result));
-    await updateNotificationJobStatus(order.id, 'skipped', skippedReason).catch(() => {});
+    if (!options?.deferJobUpdate) {
+      await updateNotificationJobStatus(order.id, 'skipped', skippedReason).catch(() => {});
+    }
     return result;
   }
 
@@ -135,9 +138,11 @@ export async function dispatchTelegramOrderNotification(
       };
       if (res.ok && json.ok) {
         const messageId = String(json.result?.message_id || '');
-        await updateNotificationJobStatus(order.id, 'sent', undefined, messageId).catch((err) => {
-          console.error('[Telegram] Failed to mark notification job sent:', err);
-        });
+        if (!options?.deferJobUpdate) {
+          await updateNotificationJobStatus(order.id, 'sent', undefined, messageId).catch((err) => {
+            console.error('[Telegram] Failed to mark notification job sent:', err);
+          });
+        }
         const result: TelegramDispatchResult = {
           ok: true,
           messageId,
@@ -163,7 +168,9 @@ export async function dispatchTelegramOrderNotification(
     }
   }
 
-  await updateNotificationJobStatus(order.id, 'failed', lastError).catch(() => {});
+  if (!options?.deferJobUpdate) {
+    await updateNotificationJobStatus(order.id, 'failed', lastError).catch(() => {});
+  }
   const result: TelegramDispatchResult = {
     ok: false,
     error: lastError,

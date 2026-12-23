@@ -34,6 +34,11 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
   // Family serving calculator state (1 kg = 8 kishilik for Devzira, Chust, Lazer)
   const [guestCountInput, setGuestCountInput] = useState<string>('8');
 
+  const cartMap = useMemo(
+    () => new Map(cartItems.map((ci) => [ci.key, ci])),
+    [cartItems]
+  );
+
   const signatureZigir = useMemo(
     () => products.find((p) => p.slug === 'zigir-osh') || products[0],
     [products]
@@ -230,7 +235,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
             </div>
           ) : (
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProducts.map((product) => {
+              {filteredProducts.map((product, idx) => {
                 const isOnline =
                   product.is_available &&
                   ((product.online_order_enabled && Boolean(product.price_uzs)) ||
@@ -256,7 +261,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                       <img
                         src={product.image_url || '/images/zigir-osh.webp'}
                         alt={product.name_uz}
-                        loading="eager"
+                        loading={idx < 6 ? 'eager' : 'lazy'}
                         decoding="async"
                         onError={(e) => {
                           const target = e.currentTarget;
@@ -338,7 +343,7 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                             const defaultVariant =
                               product.variants?.find((v) => v.is_default) || product.variants?.[0];
                             const cartKey = `${product.id}:${defaultVariant ? defaultVariant.id : 'base'}`;
-                            const inCart = cartItems.find((ci) => ci.key === cartKey);
+                            const inCart = cartMap.get(cartKey);
 
                             if (isOnline && inCart) {
                               return (
@@ -491,13 +496,20 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   key={gp.id}
                   className="flex flex-col overflow-hidden rounded-3xl border border-[#8C642F]/40 bg-[#261C14]/85"
                 >
-                  <div className="relative aspect-[4/3] w-full">
-                    <Image
-                      src={gp.image_url}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#19140F]">
+                    <img
+                      src={gp.image_url || '/images/zigir-osh.webp'}
                       alt={gp.name_uz}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        if (!target.dataset.fallback) {
+                          target.dataset.fallback = '1';
+                          target.src = '/images/zigir-osh.webp';
+                        }
+                      }}
+                      className="h-full w-full object-cover"
                     />
                   </div>
                   <div className="flex flex-1 flex-col p-5">

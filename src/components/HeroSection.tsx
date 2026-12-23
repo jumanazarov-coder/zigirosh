@@ -116,6 +116,7 @@ export function HeroSection({ settings, onOpenOrderChoice }: HeroSectionProps) {
                 src={settings.hero_image_url || '/images/zigir-osh.webp'}
                 alt="Urganç Ziğir Oşi Markazi — Xorazm ziğir oşi anʼanaviy laganda"
                 loading="eager"
+                fetchPriority="high"
                 decoding="sync"
                 className="h-full w-full object-cover"
               />

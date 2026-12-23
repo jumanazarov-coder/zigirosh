@@ -209,14 +209,21 @@ export function GalleryReviewsFaqLocation({
               </p>
 
               {/* Dynamic Asia/Tashkent Status */}
-              <div className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#D4A017]/35 bg-[#161311] px-4 py-2 text-sm">
+              <div
+                suppressHydrationWarning
+                className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#D4A017]/35 bg-[#161311] px-4 py-2 text-sm"
+              >
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
                     openingStatus.isOpen ? 'bg-emerald-400' : 'bg-rose-400'
                   }`}
                 />
-                <span className="font-bold text-[#FAF6F0]">{openingStatus.labelUz}</span>
-                <span className="text-xs text-[#D5C6B1]">• {openingStatus.detailUz}</span>
+                <span className="font-bold text-[#FAF6F0]" suppressHydrationWarning>
+                  {openingStatus.labelUz}
+                </span>
+                <span className="text-xs text-[#D5C6B1]" suppressHydrationWarning>
+                  • {openingStatus.detailUz}
+                </span>
               </div>
 
               <div className="mt-6 space-y-4 rounded-3xl border border-[#D4A017]/25 bg-[#161311] p-6">

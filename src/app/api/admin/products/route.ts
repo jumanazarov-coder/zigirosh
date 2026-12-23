@@ -1,3 +1,4 @@
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { createProductAdmin, listAllProductsAdmin, writeAuditLog } from '@/lib/db/repository';
@@ -53,7 +54,8 @@ export async function POST(req: NextRequest) {
       is_draft: body.is_draft ?? false,
     });
 
-    await writeAuditLog(admin.email, 'create_product', 'product', undefined, { name_uz: body.name_uz });
+    await writeAuditLog(admin.email, 'create_product', 'product', undefined, { name_uz: body.name_uz }).catch(() => {});
+    revalidatePath('/');
     return NextResponse.json({ ok: true, product: created }, { status: 201 });
   } catch (err) {
     const code = err instanceof Error && err.message === 'FORBIDDEN' ? 403 : 401;
