@@ -2,7 +2,7 @@ import type { Order, OrderStatus } from '@/types/database';
 import { formatPhoneHref } from '@/lib/format';
 import { updateNotificationJobStatus } from '@/lib/db/repository';
 
-const TELEGRAM_STATUS_LABELS: Record<OrderStatus, string> = {
+export const TELEGRAM_STATUS_LABELS: Record<OrderStatus, string> = {
   new: '🟡 Yangi buyurtma',
   confirmed: '🔵 Tasdiqlangan',
   preparing: '🔥 Tayyorlanmoqda',
@@ -11,6 +11,35 @@ const TELEGRAM_STATUS_LABELS: Record<OrderStatus, string> = {
   completed: '✅ Yakunlangan',
   cancelled: '❌ Bekor qilingan',
 };
+
+export const TELEGRAM_SHORT_STATUS_LABELS: Record<OrderStatus, string> = {
+  new: 'Yangi buyurtma',
+  confirmed: 'Tasdiqlangan',
+  preparing: 'Tayyorlanmoqda',
+  ready: 'Tayyor',
+  delivering: 'Yetkazib berilmoqda',
+  completed: 'Yakunlangan',
+  cancelled: 'Bekor qilingan',
+};
+
+export function buildOrderInlineKeyboard(orderId: string, status?: OrderStatus) {
+  if (status === 'completed' || status === 'cancelled') {
+    return { inline_keyboard: [] };
+  }
+  return {
+    inline_keyboard: [
+      [
+        { text: '✅ Tasdiqlash', callback_data: `order_status:${orderId}:confirmed` },
+        { text: '🔥 Tayyorlanmoqda', callback_data: `order_status:${orderId}:preparing` },
+      ],
+      [
+        { text: '📦 Tayyor', callback_data: `order_status:${orderId}:ready` },
+        { text: '🏁 Yakunlash', callback_data: `order_status:${orderId}:completed` },
+      ],
+      [{ text: '❌ Bekor qilish', callback_data: `order_status:${orderId}:cancelled` }],
+    ],
+  };
+}
 
 function formatTelegramUzs(amount: number): string {
   const rounded = Math.round(amount);
@@ -148,19 +177,7 @@ export async function dispatchTelegramOrderNotification(
   }
 
   const text = formatTelegramOrderMessage(order);
-  const replyMarkup = {
-    inline_keyboard: [
-      [
-        { text: '✅ Tasdiqlash', callback_data: `order_status:${order.id}:confirmed` },
-        { text: '🔥 Tayyorlanmoqda', callback_data: `order_status:${order.id}:preparing` },
-      ],
-      [
-        { text: '📦 Tayyor', callback_data: `order_status:${order.id}:ready` },
-        { text: '🏁 Yakunlash', callback_data: `order_status:${order.id}:completed` },
-      ],
-      [{ text: '❌ Bekor qilish', callback_data: `order_status:${order.id}:cancelled` }],
-    ],
-  };
+  const replyMarkup = buildOrderInlineKeyboard(order.id, order.status);
 
   let lastError = '';
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -225,4 +242,38 @@ export async function dispatchTelegramOrderNotification(
   };
   console.log('[Telegram] dispatch result:', JSON.stringify(result));
   return result;
+}
+
+export async function editTelegramOrderMessage(params: {
+  chatId: number | string;
+  messageId: number;
+  order: Order;
+}): Promise<void> {
+  const { token } = getTelegramCredentials();
+  if (!token) return;
+
+  const text = formatTelegramOrderMessage(params.order);
+  const replyMarkup = buildOrderInlineKeyboard(params.order.id, params.order.status);
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/editMessageText`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: params.chatId,
+        message_id: params.messageId,
+        text,
+        parse_mode: 'HTML',
+        reply_markup: replyMarkup,
+      }),
+    });
+    const json = (await res.json()) as { ok?: boolean; description?: string };
+    if (!res.ok || !json.ok) {
+      if (!json.description?.includes('message is not modified')) {
+        console.error('[Telegram] editMessageText failed:', json.description || res.status);
+      }
+    }
+  } catch (err) {
+    console.error('[Telegram] editMessageText error:', err);
+  }
 }

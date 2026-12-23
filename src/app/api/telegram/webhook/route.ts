@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import type { OrderStatus } from '@/types/database';
-import { ORDER_STATUS_LABELS } from '@/lib/format';
+import type { Order, OrderItem, OrderStatus } from '@/types/database';
 import { updateOrderStatusAdmin, writeAuditLog } from '@/lib/db/repository';
+import { getSupabaseAdminClient, isSupabaseConfigured } from '@/lib/db/supabase';
+import { editTelegramOrderMessage, TELEGRAM_SHORT_STATUS_LABELS } from '@/lib/telegram';
 
 const ALLOWED_STATUSES: OrderStatus[] = [
   'confirmed',
@@ -12,8 +13,19 @@ const ALLOWED_STATUSES: OrderStatus[] = [
   'cancelled',
 ];
 
+async function fetchSupabaseOrderItems(orderId: string): Promise<OrderItem[]> {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const sb = getSupabaseAdminClient();
+    const { data } = await sb.from('order_items').select('*').eq('order_id', orderId);
+    return (data || []) as OrderItem[];
+  } catch {
+    return [];
+  }
+}
+
 export async function POST(req: NextRequest) {
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const secret = (process.env.TELEGRAM_WEBHOOK_SECRET || '').trim();
   if (secret) {
     const headerSecret = req.headers.get('x-telegram-bot-api-secret-token');
     if (headerSecret !== secret) {
@@ -26,6 +38,10 @@ export async function POST(req: NextRequest) {
       callback_query?: {
         id: string;
         from?: { id: number; username?: string };
+        message?: {
+          message_id: number;
+          chat: { id: number };
+        };
         data?: string;
       };
     };
@@ -42,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     const senderId = String(cq.from?.id || '');
     if (authorizedIds.length === 0 || !authorizedIds.includes(senderId)) {
-      await answerCallback(cq.id, 'Ruxsat berilmagan foydalanuvçi.');
+      await answerCallback(cq.id, 'Ruxsat berilmagan foydalanuvchi.');
       return NextResponse.json({ ok: true });
     }
 
@@ -53,26 +69,45 @@ export async function POST(req: NextRequest) {
 
     const [, orderId, nextStatus] = parts;
     if (!ALLOWED_STATUSES.includes(nextStatus as OrderStatus)) {
-      await answerCallback(cq.id, 'Notöğri holat.');
+      await answerCallback(cq.id, 'Noto‘g‘ri holat.');
       return NextResponse.json({ ok: true });
     }
 
     const actor = `telegram:${cq.from?.username || senderId}`;
-    const updated = await updateOrderStatusAdmin({
-      orderId,
-      status: nextStatus as OrderStatus,
-      changedBy: actor,
-    });
+    const [updated, sbItems] = await Promise.all([
+      updateOrderStatusAdmin({
+        orderId,
+        status: nextStatus as OrderStatus,
+        changedBy: actor,
+      }),
+      fetchSupabaseOrderItems(orderId),
+    ]);
 
     if (updated) {
-      await writeAuditLog(actor, 'telegram_status_update', 'order', orderId, { status: nextStatus });
-      await answerCallback(cq.id, `Holat yangilandi: ${ORDER_STATUS_LABELS[nextStatus as OrderStatus]}`);
+      const fullOrder: Order =
+        updated.items && updated.items.length > 0 ? updated : { ...updated, items: sbItems };
+      const statusLabel = TELEGRAM_SHORT_STATUS_LABELS[nextStatus as OrderStatus] || nextStatus;
+
+      await Promise.all([
+        cq.message?.chat?.id && cq.message?.message_id
+          ? editTelegramOrderMessage({
+              chatId: cq.message.chat.id,
+              messageId: cq.message.message_id,
+              order: fullOrder,
+            })
+          : Promise.resolve(),
+        answerCallback(cq.id, `Holati: ${statusLabel}`),
+        writeAuditLog(actor, 'telegram_status_update', 'order', orderId, {
+          status: nextStatus,
+        }).catch(() => {}),
+      ]);
     } else {
       await answerCallback(cq.id, 'Buyurtma topilmadi.');
     }
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error('[Telegram webhook] error:', err);
     return NextResponse.json({ ok: true });
   }
 }
