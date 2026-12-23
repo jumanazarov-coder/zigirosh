@@ -7,9 +7,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Loader2,
-  Minus,
   Phone,
-  Plus,
   ShoppingBag,
   Trash2,
   X,
@@ -23,6 +21,7 @@ import {
 } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 import { useCart } from './CartContext';
+import { TactileStepper } from './TactileStepper';
 
 interface CartDrawerProps {
   settings: BusinessSettings;
@@ -334,27 +333,14 @@ export function CartDrawer({ settings }: CartDrawerProps) {
                     </div>
 
                     <div className="mt-auto flex items-center justify-between pt-2">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label="Kamaytiriş"
-                          onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/40 bg-[#161311] text-[#FAF6F0]"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="min-w-6 text-center text-sm font-bold text-[#FAF6F0]">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label="Köpaytiriş"
-                          onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D4A017]/40 bg-[#161311] text-[#FAF6F0]"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                      <TactileStepper
+                        value={item.quantity}
+                        min={0}
+                        max={100}
+                        size="sm"
+                        inputAriaLabel={`${item.nameUz} miqdori`}
+                        onChange={(nextQty) => updateQuantity(item.key, nextQty)}
+                      />
                       <span className="text-sm font-extrabold text-[#F5C144]">
                         {formatUzs(item.unitPriceUzs * item.quantity)}
                       </span>

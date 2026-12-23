@@ -4,9 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
   Info,
-  Minus,
   Phone,
-  Plus,
   Search,
   ShoppingBag,
   Users,
@@ -16,6 +14,7 @@ import type { BusinessSettings, Category, Product, ProductVariant } from '@/type
 import { formatPhoneHref, formatUzs } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
 import { useCart } from './CartContext';
+import { TactileStepper } from './TactileStepper';
 
 interface MenuSectionProps {
   settings: BusinessSettings;
@@ -347,27 +346,17 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
 
                             if (isOnline && inCart) {
                               return (
-                                <div className="flex min-h-[44px] w-full items-center justify-between rounded-full border border-[#D4A017] bg-[#161311] px-2 text-[#F5C144]">
-                                  <button
-                                    type="button"
-                                    aria-label={`${product.name_uz} sonini kamaytiriş`}
-                                    onClick={() => updateQuantity(inCart.key, inCart.quantity - 1)}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full text-[#F5C144] transition-colors hover:bg-[#D4A017]/20"
-                                  >
-                                    <Minus className="h-4 w-4" />
-                                  </button>
-                                  <span className="text-sm font-extrabold text-[#FAF6F0]">
-                                    {inCart.quantity}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    aria-label={`${product.name_uz} sonini köpaytiriş`}
-                                    onClick={() => updateQuantity(inCart.key, inCart.quantity + 1)}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full text-[#F5C144] transition-colors hover:bg-[#D4A017]/20"
-                                  >
-                                    <Plus className="h-4 w-4" />
-                                  </button>
-                                </div>
+                                <TactileStepper
+                                  value={inCart.quantity}
+                                  min={0}
+                                  max={100}
+                                  size="md"
+                                  fullWidth
+                                  decrementLabel={`${product.name_uz} sonini kamaytiriş`}
+                                  incrementLabel={`${product.name_uz} sonini köpaytiriş`}
+                                  inputAriaLabel={`${product.name_uz} miqdori`}
+                                  onChange={(nextQty) => updateQuantity(inCart.key, nextQty)}
+                                />
                               );
                             }
 
@@ -443,22 +432,22 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
                   Devzira palov, Çust oşi va Lazer palovning 1 kg buyurtmasi 8 kişiga möljallangan.
                 </p>
 
-                <div className="mt-4 flex items-center gap-3">
+                <div className="mt-4 flex flex-wrap items-center gap-3">
                   <label htmlFor="guest-count-input" className="text-sm font-medium text-[#FFF8ED]">
                     Mehmonlar soni:
                   </label>
-                  <input
-                    id="guest-count-input"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="8"
-                    value={guestCountInput}
-                    onChange={(e) => {
-                      const digitsOnly = e.target.value.replace(/\D/g, '');
-                      setGuestCountInput(digitsOnly);
-                    }}
-                    className="h-11 w-28 rounded-xl border border-[#8C642F]/60 bg-[#19140F] px-3 text-center text-base font-bold text-[#F4C76B] placeholder:text-[#D5C6B1]/40 focus:border-[#D9A441] focus:outline-none"
+                  <TactileStepper
+                    inputId="guest-count-input"
+                    value={guestCount}
+                    rawValue={guestCountInput}
+                    onRawChange={setGuestCountInput}
+                    onChange={(next) => setGuestCountInput(next > 0 ? String(next) : '')}
+                    min={1}
+                    max={50000}
+                    step={1}
+                    size="md"
+                    allowEmpty
+                    inputAriaLabel="Mehmonlar soni"
                   />
                   <span className="text-sm text-[#D5C6B1]">kişi</span>
                 </div>
@@ -649,27 +638,14 @@ export function MenuSection({ settings, categories, products }: MenuSectionProps
 
                   return (
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          aria-label="Kamaytiriş"
-                          onClick={() => setModalQty((q) => Math.max(1, q - 1))}
-                          className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#261C14] text-[#FFF8ED]"
-                        >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        <span className="min-w-8 text-center text-lg font-bold text-[#FFF8ED]">
-                          {modalQty}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label="Köpaytiriş"
-                          onClick={() => setModalQty((q) => Math.min(50, q + 1))}
-                          className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8C642F]/50 bg-[#261C14] text-[#FFF8ED]"
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
+                      <TactileStepper
+                        value={modalQty}
+                        onChange={setModalQty}
+                        min={1}
+                        max={100}
+                        size="lg"
+                        inputAriaLabel={`${activeProduct.name_uz} miqdori`}
+                      />
 
                       <button
                         type="button"

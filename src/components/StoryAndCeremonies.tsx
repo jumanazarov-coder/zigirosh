@@ -15,6 +15,7 @@ import { InstagramIcon } from './BrandLogo';
 import type { BusinessSettings } from '@/types/database';
 import { formatPhoneHref, formatUzbekPhoneInput, normalizeUzbekPhone } from '@/lib/format';
 import { trackEvent } from '@/lib/analytics';
+import { TactileStepper } from './TactileStepper';
 
 interface StoryAndCeremoniesProps {
   settings: BusinessSettings;
@@ -190,15 +191,19 @@ export function StoryAndCeremonies({ settings }: StoryAndCeremoniesProps) {
                           <label htmlFor="cer-guests" className="mb-1 block text-xs text-[#D5C6B1]">
                             Mehmonlar soni *
                           </label>
-                          <input
-                            id="cer-guests"
-                            type="number"
+                          <TactileStepper
+                            inputId="cer-guests"
+                            value={Number.parseInt(cGuests || '0', 10) || 0}
+                            rawValue={cGuests}
+                            onRawChange={setCGuests}
+                            onChange={(n) => setCGuests(String(n))}
                             min={10}
                             max={5000}
-                            required
-                            value={cGuests}
-                            onChange={(e) => setCGuests(e.target.value)}
-                            className="h-11 w-full rounded-xl border border-[#8C642F]/50 bg-[#19140F] px-3 text-sm text-[#FFF8ED] focus:border-[#D9A441] focus:outline-none"
+                            step={10}
+                            size="md"
+                            fullWidth
+                            allowEmpty
+                            inputAriaLabel="Mehmonlar soni"
                           />
                         </div>
                       </div>
