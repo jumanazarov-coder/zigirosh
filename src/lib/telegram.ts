@@ -68,7 +68,7 @@ function stripOuterQuotes(val: string): string {
   return t;
 }
 
-function getTelegramCredentials(): { token: string; chatId: string } {
+export function getTelegramCredentials(): { token: string; chatId: string } {
   const token = stripOuterQuotes(process.env.TELEGRAM_BOT_TOKEN || '');
   const chatId = stripOuterQuotes(
     process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_ADMIN_CHAT_ID || ''

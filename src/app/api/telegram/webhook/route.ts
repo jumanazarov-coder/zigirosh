@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Order, OrderItem, OrderStatus } from '@/types/database';
 import { updateOrderStatusAdmin, writeAuditLog } from '@/lib/db/repository';
 import { getSupabaseAdminClient, isSupabaseConfigured } from '@/lib/db/supabase';
-import { editTelegramOrderMessage, TELEGRAM_SHORT_STATUS_LABELS } from '@/lib/telegram';
+import {
+  editTelegramOrderMessage,
+  getTelegramCredentials,
+  TELEGRAM_SHORT_STATUS_LABELS,
+} from '@/lib/telegram';
 
 const ALLOWED_STATUSES: OrderStatus[] = [
   'confirmed',
@@ -21,6 +25,29 @@ async function fetchSupabaseOrderItems(orderId: string): Promise<OrderItem[]> {
     return (data || []) as OrderItem[];
   } catch {
     return [];
+  }
+}
+
+async function isTelegramGroupAdmin(
+  token: string,
+  chatId: string,
+  userId: string
+): Promise<boolean> {
+  if (!token || !chatId || !userId) return false;
+  try {
+    const res = await fetch(
+      `https://api.telegram.org/bot${token}/getChatMember?chat_id=${encodeURIComponent(
+        chatId
+      )}&user_id=${encodeURIComponent(userId)}`
+    );
+    const json = (await res.json()) as {
+      ok?: boolean;
+      result?: { status?: string };
+    };
+    const role = json.result?.status;
+    return Boolean(res.ok && json.ok && (role === 'creator' || role === 'administrator'));
+  } catch {
+    return false;
   }
 }
 
@@ -57,8 +84,23 @@ export async function POST(req: NextRequest) {
       .filter(Boolean);
 
     const senderId = String(cq.from?.id || '');
-    if (authorizedIds.length === 0 || !authorizedIds.includes(senderId)) {
-      await answerCallback(cq.id, 'Ruxsat berilmagan foydalanuvchi.');
+    const messageChatId = String(cq.message?.chat?.id || '');
+    const { token, chatId } = getTelegramCredentials();
+
+    let isAuthorized = false;
+    if (authorizedIds.length > 0) {
+      isAuthorized = authorizedIds.includes(senderId);
+    } else if (token && chatId && messageChatId === chatId) {
+      // If TELEGRAM_AUTHORIZED_USER_IDS is not configured, verify via Telegram
+      // that the click came from the configured admin group by a group admin/creator.
+      isAuthorized = await isTelegramGroupAdmin(token, chatId, senderId);
+    }
+
+    if (!isAuthorized) {
+      await answerCallback(
+        cq.id,
+        `Ruxsat berilmagan foydalanuvchi (ID: ${senderId}).`
+      );
       return NextResponse.json({ ok: true });
     }
 
