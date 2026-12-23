@@ -1,6 +1,35 @@
-import type { Order } from '@/types/database';
-import { formatUzs, ORDER_STATUS_LABELS } from '@/lib/format';
+import type { Order, OrderStatus } from '@/types/database';
+import { formatPhoneHref } from '@/lib/format';
 import { updateNotificationJobStatus } from '@/lib/db/repository';
+
+const TELEGRAM_STATUS_LABELS: Record<OrderStatus, string> = {
+  new: '🟡 Yangi buyurtma',
+  confirmed: '🔵 Tasdiqlangan',
+  preparing: '🔥 Tayyorlanmoqda',
+  ready: '📦 Tayyor',
+  delivering: '🛵 Yetkazib berilmoqda',
+  completed: '✅ Yakunlangan',
+  cancelled: '❌ Bekor qilingan',
+};
+
+function formatTelegramUzs(amount: number): string {
+  const rounded = Math.round(amount);
+  const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${formatted} so‘m`;
+}
+
+function toStandardUzbekLatin(str: string): string {
+  return str
+    .replace(/Ş/g, 'Sh')
+    .replace(/ş/g, 'sh')
+    .replace(/Ç/g, 'Ch')
+    .replace(/ç/g, 'ch')
+    .replace(/Ö/g, 'O‘')
+    .replace(/ö/g, 'o‘')
+    .replace(/Ğ/g, 'G‘')
+    .replace(/ğ/g, 'g‘')
+    .replace(/ʼ/g, '’');
+}
 
 function stripOuterQuotes(val: string): string {
   const t = val.trim();
@@ -36,39 +65,55 @@ export interface TelegramDispatchResult {
 export function formatTelegramOrderMessage(order: Order): string {
   const itemsLines = (order.items || [])
     .map((it) => {
-      const name = escapeHtml(String(it.product_name_snapshot || ''));
-      const variant = it.variant_label_snapshot ? ` (${escapeHtml(String(it.variant_label_snapshot))})` : '';
-      const unit = escapeHtml(String(it.unit_snapshot || ''));
-      return `• ${name}${variant} × ${it.quantity} ${unit} — ${formatUzs(it.line_total_uzs)}`;
+      const name = escapeHtml(toStandardUzbekLatin(String(it.product_name_snapshot || '')));
+      const variant = it.variant_label_snapshot
+        ? ` (${escapeHtml(toStandardUzbekLatin(String(it.variant_label_snapshot)))})`
+        : '';
+      return `• ${name}${variant} × ${it.quantity} — ${formatTelegramUzs(it.line_total_uzs)}`;
     })
     .join('\n');
 
-  const deliveryType = order.delivery_method === 'delivery' ? 'Yetkazib beriş' : 'Özim olib ketaman';
-  const addressVal = order.delivery_address ? escapeHtml(order.delivery_address) : 'Körsatilmagan';
-  const landmarkVal = order.landmark ? ` (Möljal: ${escapeHtml(order.landmark)})` : '';
-  const addressLine =
-    order.delivery_method === 'delivery' ? `\nManzil: ${addressVal}${landmarkVal}` : '';
+  const telHref = escapeHtml(formatPhoneHref(order.customer_phone));
   const requestedTime =
     order.requested_time_type === 'scheduled' && order.requested_time_value
-      ? order.requested_time_value
+      ? toStandardUzbekLatin(order.requested_time_value)
       : 'Imkon qadar tezroq';
 
-  return [
-    '<b>YANGI BUYURTMA</b>',
+  const lines = [
+    `🆕 <b>YANGI BUYURTMA — #${escapeHtml(order.order_ref)}</b>`,
+    '━━━━━━━━━━━━━━━━━━',
+    `👤 <b>Mijoz:</b> ${escapeHtml(toStandardUzbekLatin(order.customer_name))}`,
+    `📞 <b>Tel:</b> <a href="${telHref}">${escapeHtml(order.customer_phone)}</a>`,
     '',
-    `<b>Buyurtma raqami:</b> ${escapeHtml(order.order_ref)}`,
-    `<b>Mijoz:</b> ${escapeHtml(order.customer_name)}`,
-    `<b>Telefon:</b> ${escapeHtml(order.customer_phone)}`,
-    '',
-    '<b>Taomlar:</b>',
+    '🍽 <b>TAOMLAR:</b>',
     itemsLines,
     '',
-    `<b>Taomlar jami:</b> ${formatUzs(order.subtotal_uzs)}`,
-    `<b>Buyurtma turi:</b> ${deliveryType}${addressLine}`,
-    `<b>Kerakli vaqt:</b> ${escapeHtml(requestedTime)}`,
-    `<b>Izoh:</b> ${order.customer_note ? escapeHtml(order.customer_note) : 'Yöq'}`,
-    `<b>Holati:</b> ${escapeHtml(ORDER_STATUS_LABELS[order.status] || order.status)}`,
-  ].join('\n');
+    `💰 <b>JAMI:</b> <b>${formatTelegramUzs(order.subtotal_uzs)}</b>`,
+    '━━━━━━━━━━━━━━━━━━',
+  ];
+
+  if (order.delivery_method === 'delivery') {
+    const addressVal = order.delivery_address
+      ? escapeHtml(toStandardUzbekLatin(order.delivery_address))
+      : 'Ko‘rsatilmagan';
+    const landmarkVal = order.landmark
+      ? ` (Mo‘ljal: ${escapeHtml(toStandardUzbekLatin(order.landmark))})`
+      : '';
+    lines.push('🛵 <b>Turi:</b> Yetkazib berish');
+    lines.push(`📍 <b>Manzil:</b> ${addressVal}${landmarkVal}`);
+  } else {
+    lines.push('🏃 <b>Turi:</b> O‘zim olib ketaman');
+  }
+
+  lines.push(`⏰ <b>Vaqt:</b> ${escapeHtml(requestedTime)}`);
+
+  if (order.customer_note && order.customer_note.trim()) {
+    lines.push(`📝 <b>Izoh:</b> ${escapeHtml(toStandardUzbekLatin(order.customer_note.trim()))}`);
+  }
+
+  lines.push(`📌 <b>Holati:</b> ${TELEGRAM_STATUS_LABELS[order.status] || '🟡 Yangi buyurtma'}`);
+
+  return lines.join('\n');
 }
 
 function escapeHtml(str: string): string {
@@ -106,14 +151,14 @@ export async function dispatchTelegramOrderNotification(
   const replyMarkup = {
     inline_keyboard: [
       [
-        { text: 'Tasdiqlaş', callback_data: `order_status:${order.id}:confirmed` },
-        { text: 'Tayyorlanmoqda', callback_data: `order_status:${order.id}:preparing` },
+        { text: '✅ Tasdiqlash', callback_data: `order_status:${order.id}:confirmed` },
+        { text: '🔥 Tayyorlanmoqda', callback_data: `order_status:${order.id}:preparing` },
       ],
       [
-        { text: 'Tayyor', callback_data: `order_status:${order.id}:ready` },
-        { text: 'Yakunlaş', callback_data: `order_status:${order.id}:completed` },
+        { text: '📦 Tayyor', callback_data: `order_status:${order.id}:ready` },
+        { text: '🏁 Yakunlash', callback_data: `order_status:${order.id}:completed` },
       ],
-      [{ text: 'Bekor qiliş', callback_data: `order_status:${order.id}:cancelled` }],
+      [{ text: '❌ Bekor qilish', callback_data: `order_status:${order.id}:cancelled` }],
     ],
   };
 
